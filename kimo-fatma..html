@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>i love you fatma</title>
+<style>
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 35%,#4a1252,#14163a 55%,#05050f);overflow:hidden;font-family:Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.ui{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));text-align:center;padding:0 20px;color:#fff}
+h1{margin:0 0 8px;color:#00e5ff;font-size:30px}
+p{min-height:56px;margin:0 0 14px;font-size:19px;line-height:1.5}
+button{border:0;border-radius:30px;padding:14px 32px;font-size:18px;background:#f73487;color:#fff}
+.wa{display:flex;justify-content:center;align-items:center;gap:8px;width:max-content;margin:12px auto 0;padding:12px 28px;border-radius:30px;background:#128c4a;color:#fff;font-size:18px;text-decoration:none}
+#burger,#menu{position:fixed;left:14px;z-index:4}
+#burger{top:calc(14px + env(safe-area-inset-top,0px));padding:8px 14px;font-size:24px;border-radius:12px;background:#ffffff22}
+#menu{top:calc(68px + env(safe-area-inset-top,0px));padding:8px;border-radius:16px;background:#2a1140;box-shadow:0 8px 24px #000a}
+#menu[hidden]{display:none}
+#menu button{display:block;width:100%;margin:4px 0;background:#8b5cf6}
+.card audio{width:100%}
+#myid{font-size:26px;letter-spacing:3px;color:#ffd23f;user-select:all}
+#chats .row{display:block;width:100%;margin:8px 0;background:#ffffff1c;text-align:right}
+#msgs{height:45vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bubble{max-width:80%;align-self:flex-end;padding:9px 14px;border-radius:16px;background:#2a2d4a;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-start;background:#128c4a}
+select option{color:#000}
+.tabs button{margin:0 3px;padding:8px 16px;font-size:15px;background:#ffffff22}
+.tabs button.on{background:#8b5cf6}
+.task{display:flex;align-items:center;gap:10px;text-align:right}
+.task input{width:24px;height:24px;margin:0;flex:none}
+.task div{flex:1;overflow-wrap:anywhere}
+.task.done b{text-decoration:line-through;color:#888}
+.page{position:fixed;inset:0;z-index:5;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 40px;background:linear-gradient(160deg,#3b0d4a,#14163a 60%,#05050f);color:#fff;text-align:center}
+.page[hidden]{display:none}
+.page h2{color:#ffd23f}
+input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;padding:12px;border-radius:14px;border:1px solid #f73487;background:#ffffff14;color:#fff;font:inherit}
+.card{background:#fff;color:#222;border-radius:16px;padding:10px 10px 14px;margin:18px auto;max-width:420px;box-shadow:0 8px 24px #0008}
+.card img,.card video{width:100%;border-radius:10px}
+.card p{min-height:0;margin:8px 0;white-space:pre-wrap}
+.card small{display:block;color:#777;margin-bottom:8px}
+.card button{padding:6px 18px;font-size:14px}
+.f{position:fixed;bottom:-40px;pointer-events:none;animation:up 4s linear forwards}
+@keyframes up{to{transform:translateY(-110vh);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui">
+  <h1 dir="ltr">i love you fatma</h1>
+  <p id="msg">دوسي على الزرار يا فاطمة</p>
+  <button id="btn">رسالة ليكي ❤</button>
+  <a class="wa" id="wa" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 5v-5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg> مراسلة كيمو</a>
+</div>
+<button id="burger" aria-label="القائمة" aria-expanded="false">☰</button>
+<nav id="menu" hidden><button id="open">📸 ذكرياتنا</button><button id="openA">🎵 صوتياتنا</button><button id="openT">✅ مهام</button><button id="openC">💬 الدردشة</button></nav>
+<section id="page" class="page" hidden>
+  <button id="back">رجوع</button>
+  <h2>💞 ذكرياتنا</h2>
+  <input id="file" type="file" accept="image/*,video/*" multiple>
+  <textarea id="note" rows="3" placeholder="اكتب الذكرى هنا..."></textarea>
+  <button id="save">حفظ الذكرى</button>
+  <p id="status"></p>
+  <div id="list"></div>
+</section>
+<section id="audio" class="page" hidden>
+  <button id="backA">رجوع</button>
+  <h2>🎵 صوتياتنا</h2>
+  <input id="afile" type="file" accept="audio/*" multiple>
+  <input id="aname" type="text" placeholder="اسم الصوت (اختياري)">
+  <button id="asave">إضافة الصوت</button>
+  <p id="astatus"></p>
+  <div id="alist"></div>
+</section>
+<section id="tasks" class="page" hidden>
+  <button id="backT">رجوع</button>
+  <h2>✅ مهامنا</h2>
+  <input id="ttext" type="text" placeholder="اكتب المهمة...">
+  <input id="tdate" type="date" aria-label="ميعاد المهمة">
+  <select id="tpri" aria-label="الأهمية">
+    <option value="1">🔴 مهمة جداً</option>
+    <option value="2" selected>🟡 عادية</option>
+    <option value="3">🟢 على مهلنا</option>
+  </select>
+  <button id="tadd">إضافة</button>
+  <p id="tcount"></p>
+  <div class="tabs"><button data-f="all">الكل</button><button data-f="open">الحالية</button><button data-f="done">المنتهية</button></div>
+  <div id="tlist"></div>
+</section>
+<section id="chat" class="page" hidden>
+  <button id="backC">رجوع</button>
+  <h2>💬 الدردشة</h2>
+  <p id="cstatus"></p>
+  <div id="vlogin"><button id="login">تسجيل الدخول بجوجل</button></div>
+  <div id="vhome" hidden>
+    <p>الـ ID بتاعك: <b id="myid" dir="ltr"></b></p>
+    <input id="fid" type="text" maxlength="6" placeholder="اكتب ID الشخص">
+    <button id="find">بحث</button>
+    <div id="chats"></div>
+    <button id="logout">تسجيل الخروج</button>
+  </div>
+  <div id="vchat" hidden>
+    <button id="cback">المحادثات</button> <button id="block">حظر</button>
+    <h3 id="cname"></h3>
+    <div id="msgs"></div>
+    <input id="mtext" type="text" maxlength="1000" placeholder="اكتب رسالة...">
+    <button id="send">إرسال</button>
+  </div>
+</section>
+<script>
+const A = ['يا فاطمة','يا قلبي','يا أحلى حاجة في حياتي','يا نور عيني','يا حبيبتي','يا روحي','يا أماني','يا أجمل صدفة'];
+const B = ['ضحكتك بتنور يومي','وجودك مخليني مبسوط','كل يوم بحبك أكتر','قلبي اختارك من غير تردد','معاكي الدنيا أحلى','صوتك بيهدي قلبي','إنتي دعوتي اللي اتحققت','وحشتيني حتى وإنتي جنبي','عيونك حكاية مبتخلصش','إنتي البيت اللي برتاح فيه','اسمك أحلى كلمة بسمعها','بفتكرك في كل تفصيلة'];
+const C = ['ومش هبطل أحبك','وربنا يخليكي ليا','ونفسي أكمل عمري معاكي','وده عمره ما هيتغير','وإنتي عندي بالدنيا','ومفيش زيك اتنين','ودي أحلى حقيقة','وهفضل جنبك دايماً'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const c = document.getElementById('c'), g = c.getContext('2d');
+let s;
+
+const hues = [333, 0, 270, 200, 160, 45, 20];
+let hueIndex = 0, hue = hues[0];
+
+// نقط القلب المجسم
+const points = [];
+for (let n = 0; n < 1400; n++) {
+  const i = Math.random() * 2 * Math.PI, v = Math.random() * 2 - 1;
+  const r = Math.sqrt(1 - v * v);
+  const x = 15 * Math.sin(i) ** 3;
+  const y = 12 * Math.cos(i) - 5 * Math.cos(2 * i) - 2 * Math.cos(3 * i) - Math.cos(4 * i);
+  points.push([x * r, (y + 2.5) * r - 2.5, v * 6]);
+}
+
+function resize() {
+  c.width = innerWidth; c.height = innerHeight;
+  s = Math.min(c.width / 36, (c.height - 330) / 32);
+}
+
+function draw(t) {
+  const beat = 1 + 0.06 * Math.abs(Math.sin(t / 400));
+  const cx = c.width / 2, cy = (c.height - 330) / 2;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#fff';
+  for (let k = 0; k < 90; k++) {
+    g.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(t / 900 + k));
+    g.fillRect((k * 137.5) % c.width, (k * 89.3) % c.height, 2, 2);
+  }
+  g.globalAlpha = 1;
+  const turn = t / 1200, cos = Math.cos(turn), sin = Math.sin(turn);
+  const list = points.map(p => {
+    const x = p[0] * cos + p[2] * sin;
+    const z = p[2] * cos - p[0] * sin;
+    const k = 60 / (60 - z);
+    return [cx + x * s * k * beat, cy - p[1] * s * k * beat, z, k];
+  }).sort((u, v) => u[2] - v[2]);
+  for (const [x, y, z, k] of list) {
+    const light = Math.max(25, Math.min(80, 55 + z * 2));
+    g.fillStyle = 'hsl(' + hue + ',92%,' + light + '%)';
+    g.beginPath();
+    g.arc(x, y, s * 0.3 * k, 0, 7);
+    g.fill();
+  }
+  requestAnimationFrame(draw);
+}
+
+// رقم كيمو بكود مصر
+const PHONE = '201552426451';
+document.getElementById('wa').href =
+  'https://wa.me/' + PHONE + '?text=' + encodeURIComponent('بحبك ❤');
+
+// جملة جديدة كل مرة
+function next() {
+  const el = document.getElementById('msg'), old = el.textContent;
+  let t;
+  do { t = pick(A) + '، ' + pick(B) + ' ' + pick(C); } while (t === old);
+  el.textContent = t;
+}
+next();
+
+document.getElementById('btn').onclick = () => {
+  next();
+  for (let i = 0; i < 12; i++) {
+    const h = document.createElement('span');
+    h.className = 'f';
+    h.textContent = '❤️';
+    h.style.left = Math.random() * 95 + '%';
+    h.style.fontSize = 16 + Math.random() * 24 + 'px';
+    h.style.animationDelay = Math.random() + 's';
+    h.onanimationend = () => h.remove();
+    document.body.appendChild(h);
+  }
+};
+
+// ===== صفحة الذكريات =====
+const $ = id => document.getElementById(id);
+let db, urls = [];
+const req = indexedDB.open('memories', 1);
+req.onupgradeneeded = () => req.result.createObjectStore('m', { autoIncrement: true });
+req.onsuccess = () => { db = req.result; show(); };
+req.onerror = () => { $('status').textContent = 'الحفظ مش متاح على الجهاز ده'; };
+
+function show() {
+  urls.forEach(URL.revokeObjectURL);
+  urls = [];
+  $('list').textContent = '';
+  $('alist').textContent = '';
+  db.transaction('m').objectStore('m').openCursor(null, 'prev').onsuccess = e => {
+    const cur = e.target.result;
+    if (!cur) return;
+    const item = cur.value, key = cur.key;
+    const card = document.createElement('div');
+    card.className = 'card';
+    if (item.file) {
+      const video = item.file.type.startsWith('video');
+      const el = document.createElement(item.audio ? 'audio' : video ? 'video' : 'img');
+      el.src = URL.createObjectURL(item.file);
+      urls.push(el.src);
+      if (video || item.audio) el.controls = true;
+      card.append(el);
+    }
+    const p = document.createElement('p'), d = document.createElement('small');
+    p.textContent = item.text;
+    d.textContent = item.date;
+    const del = document.createElement('button');
+    del.textContent = 'مسح';
+    del.onclick = () => {
+      if (del.textContent === 'مسح') { del.textContent = 'اضغط تاني للتأكيد'; return; }
+      const tx = db.transaction('m', 'readwrite');
+      tx.objectStore('m').delete(key);
+      tx.oncomplete = show;
+    };
+    card.append(p, d, del);
+    $(item.audio ? 'alist' : 'list').append(card);
+    cur.continue();
+  };
+}
+
+$('save').onclick = () => {
+  const files = [...$('file').files], text = $('note').value.trim();
+  if (!db || (!files.length && !text)) return;
+  const tx = db.transaction('m', 'readwrite');
+  (files.length ? files : [null]).forEach(file =>
+    tx.objectStore('m').add({ file, text, date: new Date().toLocaleDateString('ar-EG') }));
+  tx.oncomplete = () => {
+    $('file').value = '';
+    $('note').value = '';
+    $('status').textContent = 'اتحفظت ❤';
+    show();
+  };
+  tx.onabort = () => { $('status').textContent = 'محصلش حفظ، المساحة ممكن تكون مش كفاية'; };
+};
+function menu(open) {
+  $('menu').hidden = !open;
+  $('burger').setAttribute('aria-expanded', open);
+}
+$('burger').onclick = () => menu($('menu').hidden);
+$('c').onclick = e => {
+  if (!$('menu').hidden) return menu(false);
+  const cx = c.width / 2, cy = (c.height - 330) / 2;
+  if (Math.abs(e.clientX - cx) < 17 * s && Math.abs(e.clientY - cy) < 17 * s) {
+    hue = hues[++hueIndex % hues.length];
+  }
+};
+$('asave').onclick = () => {
+  const files = [...$('afile').files], name = $('aname').value.trim();
+  if (!db || !files.length) return;
+  const tx = db.transaction('m', 'readwrite');
+  files.forEach(file => tx.objectStore('m').add(
+    { file, audio: true, text: name || file.name, date: new Date().toLocaleDateString('ar-EG') }));
+  tx.oncomplete = () => {
+    $('afile').value = '';
+    $('aname').value = '';
+    $('astatus').textContent = 'اتضاف ❤';
+    show();
+  };
+  tx.onabort = () => { $('astatus').textContent = 'محصلش حفظ، المساحة ممكن تكون مش كفاية'; };
+};
+$('openA').onclick = () => { menu(false); $('audio').hidden = false; };
+$('backA').onclick = () => {
+  document.querySelectorAll('audio').forEach(a => a.pause());
+  $('audio').hidden = true;
+};
+$('open').onclick = () => { menu(false); $('page').hidden = false; };
+$('back').onclick = () => { $('page').hidden = true; };
+
+// ===== المهام =====
+let tasks = [], filter = 'all';
+try { tasks = JSON.parse(localStorage.getItem('tasks')) || []; } catch (e) {}
+
+function saveTasks() {
+  try { localStorage.setItem('tasks', JSON.stringify(tasks)); } catch (e) {}
+  showTasks();
+}
+
+function showTasks() {
+  $('tlist').textContent = '';
+  const done = tasks.filter(t => t.done).length;
+  $('tcount').textContent = 'خلصنا ' + done + ' من ' + tasks.length;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+  tasks
+    .filter(t => filter === 'all' || (filter === 'done') === t.done)
+    .sort((a, b) => a.done - b.done || a.pri - b.pri || (a.date || '9').localeCompare(b.date || '9'))
+    .forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'card task' + (t.done ? ' done' : '');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = t.done;
+      box.onchange = () => { t.done = box.checked; saveTasks(); };
+      const info = document.createElement('div'), name = document.createElement('b'), date = document.createElement('small');
+      name.textContent = ['🔴', '🟡', '🟢'][t.pri - 1] + ' ' + t.text;
+      date.textContent = t.date;
+      info.append(name, date);
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.onclick = () => {
+        if (del.textContent === '✕') { del.textContent = 'تأكيد؟'; return; }
+        tasks.splice(tasks.indexOf(t), 1);
+        saveTasks();
+      };
+      row.append(box, info, del);
+      $('tlist').append(row);
+    });
+}
+
+$('tadd').onclick = () => {
+  const text = $('ttext').value.trim();
+  if (!text) return;
+  tasks.push({ text, date: $('tdate').value, pri: +$('tpri').value, done: false });
+  $('ttext').value = '';
+  $('tdate').value = '';
+  saveTasks();
+};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { filter = b.dataset.f; showTasks(); });
+$('openT').onclick = () => { menu(false); $('tasks').hidden = false; showTasks(); };
+$('backT').onclick = () => { $('tasks').hidden = true; };
+
+onresize = resize;
+resize();
+requestAnimationFrame(draw);
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== الدردشة =====
+(() => {
+if (!window.firebase) { $('cstatus').textContent = 'الدردشة محتاجة إنترنت'; return; }
+firebase.initializeApp({
+  apiKey: "AIzaSyCtISwGUkncZ8yRLbpgmIdEO0DLGrmLFUU",
+  authDomain: "kimo-fatma.firebaseapp.com",
+  projectId: "kimo-fatma",
+  storageBucket: "kimo-fatma.firebasestorage.app",
+  messagingSenderId: "253282662783",
+  appId: "1:253282662783:web:67ddc9c54fb82f2502c24a"
+});
+const auth = firebase.auth(), db = firebase.firestore();
+const now = () => firebase.firestore.FieldValue.serverTimestamp();
+let me, other, stopList, stopMsgs;
+
+const fail = e => { $('cstatus').textContent = 'حصل خطأ: ' + (e.code || e.message); };
+const view = v => ['vlogin', 'vhome', 'vchat'].forEach(id => { $(id).hidden = id !== v; });
+const chatId = uid => [me.uid, uid].sort().join('_');
+
+$('login').onclick = () =>
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+$('logout').onclick = () => auth.signOut();
+
+// إنشاء ID خاص أول مرة
+async function getCode(user) {
+  const ref = db.collection('users').doc(user.uid);
+  const snap = await ref.get();
+  if (snap.exists) return snap.data().code;
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let n = 0; n < 5; n++) {
+    let code = '';
+    for (let i = 0; i < 6; i++) code += abc[Math.floor(Math.random() * abc.length)];
+    const idRef = db.collection('ids').doc(code);
+    if ((await idRef.get()).exists) continue;
+    const batch = db.batch();
+    batch.set(idRef, { uid: user.uid });
+    batch.set(ref, { name: (user.displayName || 'مستخدم').slice(0, 50), code });
+    await batch.commit();
+    return code;
+  }
+  throw new Error('حاول تاني');
+}
+
+auth.onAuthStateChanged(async user => {
+  if (stopList) stopList();
+  if (stopMsgs) stopMsgs();
+  me = user;
+  $('chats').textContent = $('msgs').textContent = $('myid').textContent = $('cstatus').textContent = '';
+  if (!user) return view('vlogin');
+  view('vhome');
+  try {
+    $('myid').textContent = await getCode(user);
+  } catch (e) { return fail(e); }
+  stopList = db.collection('chats').where('members', 'array-contains', user.uid)
+    .onSnapshot(async q => {
+      const rows = q.docs.map(d => d.data())
+        .sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
+      const items = await Promise.all(rows.map(async c => {
+        const uid = c.members.find(u => u !== user.uid) || user.uid;
+        const u = (await db.collection('users').doc(uid).get()).data() || {};
+        const b = document.createElement('button');
+        b.className = 'row';
+        b.textContent = (u.name || 'مستخدم') + ' (' + (u.code || '') + ') : ' + c.last;
+        b.onclick = () => openChat(uid, u.name);
+        return b;
+      }));
+      $('chats').replaceChildren(...items);
+    }, fail);
+});
+
+$('find').onclick = async () => {
+  const code = $('fid').value.trim().toUpperCase();
+  if (!me || !/^[A-Z0-9]{6}$/.test(code)) { $('cstatus').textContent = 'اكتب ID من 6 حروف وأرقام'; return; }
+  try {
+    const id = await db.collection('ids').doc(code).get();
+    if (!id.exists || id.data().uid === me.uid) { $('cstatus').textContent = 'مفيش حد بالـ ID ده'; return; }
+    const u = (await db.collection('users').doc(id.data().uid).get()).data();
+    openChat(id.data().uid, u.name);
+  } catch (e) { fail(e); }
+};
+
+function openChat(uid, name) {
+  other = uid;
+  $('cname').textContent = name || 'مستخدم';
+  $('cstatus').textContent = '';
+  $('msgs').textContent = '';
+  view('vchat');
+  if (stopMsgs) stopMsgs();
+  stopMsgs = db.collection('chats').doc(chatId(uid)).collection('messages')
+    .orderBy('at').limitToLast(100)
+    .onSnapshot(q => {
+      $('msgs').replaceChildren(...q.docs.map(d => {
+        const m = d.data(), el = document.createElement('div');
+        el.className = 'bubble' + (m.from === me.uid ? ' mine' : '');
+        el.textContent = m.text;
+        return el;
+      }));
+      $('msgs').scrollTop = $('msgs').scrollHeight;
+    }, fail);
+}
+
+$('send').onclick = async () => {
+  const text = $('mtext').value.trim();
+  if (!text) return;
+  const id = chatId(other), chat = db.collection('chats').doc(id);
+  const batch = db.batch();
+  batch.set(chat, { members: [me.uid, other].sort(), last: text.slice(0, 40), at: now() });
+  batch.set(chat.collection('messages').doc(), { from: me.uid, text, at: now() });
+  $('mtext').value = '';
+  try { await batch.commit(); }
+  catch (e) { $('mtext').value = text; $('cstatus').textContent = 'الرسالة متبعتتش'; }
+};
+
+$('block').onclick = async () => {
+  if ($('block').textContent === 'حظر') { $('block').textContent = 'تأكيد الحظر؟'; return; }
+  try {
+    await db.collection('users').doc(me.uid).collection('blocked').doc(other).set({ at: now() });
+    $('cstatus').textContent = 'اتحظر';
+  } catch (e) { fail(e); }
+  $('block').textContent = 'حظر';
+};
+$('cback').onclick = () => { if (stopMsgs) stopMsgs(); $('block').textContent = 'حظر'; view('vhome'); };
+$('openC').onclick = () => { menu(false); $('chat').hidden = false; };
+$('backC').onclick = () => { $('chat').hidden = true; };
+})();
+</script>
+</body>
+</html>
