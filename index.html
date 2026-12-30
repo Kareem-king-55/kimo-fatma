@@ -300,6 +300,7 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
 <input id="evname" maxlength="50" placeholder="اسم المناسبة أو عيد الميلاد"><input id="evdate" type="date" aria-label="تاريخ المناسبة"><button id="evadd">إضافة</button><div id="events"></div></details>
 <details class="group"><summary>❓ سؤال اليوم</summary><p id="question"></p><textarea id="answer" rows="2" maxlength="500" placeholder="إجابتك"></textarea><button id="ansend">إرسال</button><p id="mineans"></p><p id="theirans"></p></details>
 <details class="group"><summary>📸 ذكريات مشتركة</summary><input id="sfile" type="file" accept="image/*"><label class="field">تاريخ الذكرى<input id="sdate" type="date"></label><textarea id="stext" rows="2" maxlength="500" placeholder="اكتب الذكرى"></textarea><button id="sadd">حفظ لينا إحنا الاتنين</button><div id="onday"></div><div id="smem"></div></details>
+<details class="group"><summary>📩 افتحيها لما...</summary><input id="wtitle" maxlength="50" placeholder="لما... (تكوني زعلانة، أوحشك)"><textarea id="wbody" rows="3" maxlength="2000" placeholder="الكلام اللي جوه الظرف"></textarea><label class="field">ريكورد (اختياري)<input id="wfile" type="file" accept="audio/*"></label><button id="waddnote">حط الظرف</button><p id="wstate"></p><div id="whens"></div></details>
 <details class="group"><summary>🌠 قايمة أحلامنا</summary><input id="wtext" maxlength="100" placeholder="نفسنا نعمل إيه؟"><button id="wadd">إضافة</button><div id="wishes"></div></details>
 <details class="group"><summary>💌 رسائل للمستقبل</summary><input id="ltitle" maxlength="50" placeholder="عنوان الرسالة"><textarea id="ltext" rows="3" maxlength="2000" placeholder="الرسالة"></textarea><label class="field">تتفتح يوم<input id="ldate" type="date"></label><button id="ladd">قفل الرسالة</button><div id="letters"></div></details>
 <details class="group"><summary>😊 مزاجي النهارده</summary><div id="moods"></div><p id="moodstate"></p></details>
@@ -308,7 +309,7 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
 <details class="group"><summary>🧠 مين يعرف التاني أكتر</summary><p id="gq"></p><input id="gself" maxlength="100" placeholder="إجابتك إنت"><input id="gguess" maxlength="100" placeholder="تتوقع شريكك هيقول إيه؟"><button id="gsend">إرسال</button><p id="gresult"></p><button id="gnext">السؤال اللي بعده</button></details>
 <details class="group"><summary>🎲 قرعة الخروجة</summary><input id="otext" maxlength="60" placeholder="أكلة أو فسحة"><button id="oadd">إضافة</button><div id="options"></div><button id="draw">اختارلنا 🎲</button><p id="picked"></p></details>
 <details class="group"><summary>🎟 كوبونات حب</summary><input id="ctext" maxlength="80" placeholder="مثلاً: عزومة على حسابي"><button id="cadd">اهديه لشريكي</button><div id="coupons"></div></details>
-<details class="group"><summary>🫙 برطمان "بحبك عشان"</summary><input id="rtext" maxlength="200" placeholder="بحبك عشان..."><button id="radd">حط في البرطمان</button> <button id="rpull">طلّع ورقة</button><p id="rshow"></p></details>
+<details class="group"><summary>🫙 برطمان "بحبك عشان"</summary><input id="rtext" maxlength="200" placeholder="بحبك عشان..."><button id="radd">حط في البرطمان</button> <button id="rpull">طلّع ورقة</button><p id="rday"></p><p id="rshow"></p></details>
   </div>
 </section>
 <section id="find-page" class="page" hidden>
@@ -2080,6 +2081,228 @@ firebase.auth().onAuthStateChanged(async user => {
     drawFriends(); if (online.length) drawPeople();
   }, fail));
   fromLink().catch(fail);
+});
+})();
+</script>
+<script>
+// ===== افتحيها لما... وسبب النهارده =====
+(() => {
+if (!window.firebase) return;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const say = t => { $('wstate').textContent = t; };
+const fail = e => say(e.code === 'permission-denied' ? 'اتأكد من قواعد Firestore' : 'حصل خطأ: ' + (e.code || e.message));
+let root = null, me = '', stops = [];
+const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+
+function envelope(d) {
+  const w = d.data(), mine = w.from === me, c = el('div', 'card');
+  const open = el('button', '', 'افتح الظرف');
+  c.append(el('p', '', '📩 لما ' + w.title.replace(/^لما\s*/, '')), el('small', '', mine ? 'مني' : 'ليا'), open);
+  open.onclick = () => {
+    const body = el('div');
+    if (w.text) body.append(el('p', '', w.text));
+    if (w.audio?.startsWith('data:audio/')) { const a = el('audio'); a.controls = true; a.src = w.audio; body.append(a); }
+    open.replaceWith(body);
+  };
+  if (mine) {
+    const del = el('button', '', 'مسح');
+    del.onclick = () => { if (del.textContent === 'مسح') { del.textContent = 'تأكيد؟'; return; } d.ref.delete().catch(fail); };
+    c.append(del);
+  }
+  return c;
+}
+
+$('waddnote').onclick = async () => {
+  const title = $('wtitle').value.trim(), text = $('wbody').value.trim(), f = $('wfile').files[0];
+  if (!root || !title || (!text && !f)) return say('اكتب العنوان ومعاه كلام أو ريكورد');
+  try {
+    const data = { type: 'when', from: me, title, text, at: firebase.firestore.FieldValue.serverTimestamp() };
+    if (f) data.audio = await read(f);
+    if (data.audio?.length >= 900000) return say('الريكورد كبير، خليه أقل من 600 كيلو');
+    say('بيتحفظ...');
+    await root.collection('love').add(data);
+    $('wtitle').value = $('wbody').value = $('wfile').value = '';
+    say('الظرف اتحط ❤');
+  } catch (e) { fail(e); }
+};
+
+document.addEventListener('partner', e => {
+  stops.forEach(s => s()); stops = [];
+  ({ root, me } = e.detail);
+  $('whens').textContent = $('rday').textContent = $('wstate').textContent = '';
+  if (!root) return;
+  const love = root.collection('love');
+  stops = [
+    love.where('type', '==', 'when').onSnapshot(q => $('whens').replaceChildren(...q.docs.map(envelope)), fail),
+    love.where('type', '==', 'reason').onSnapshot(q => {
+      const list = q.docs.filter(d => d.data().from !== me);
+      const now = new Date(), day = Math.floor((now - now.getTimezoneOffset() * 60000) / 864e5);
+      $('rday').textContent = list.length ? 'سبب النهارده 💗 ' + list[day % list.length].data().text : '';
+    }, fail)
+  ];
+});
+})();
+</script>
+<script>
+// ===== إضافات جديدة =====
+(() => {
+if (!window.firebase) return;
+const F = firebase.firestore.FieldValue;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const btn = (t, f) => { const b = el('button', '', t); b.onclick = () => Promise.resolve(f(b)).catch(fail); return b; };
+const inp = (ph, type = 'text') => { const i = el(type === 'area' ? 'textarea' : 'input'); if (type !== 'area') i.type = type; i.placeholder = ph; i.setAttribute('aria-label', ph); if (type === 'file') i.accept = 'image/*'; return i; };
+let root = null, me = '', pid = '', stops = [], subs = [], items = [], vital = {};
+const fail = e => { $('ustatus').textContent = e.code === 'permission-denied' ? 'اتأكد من قواعد Firestore' : 'حصل خطأ: ' + (e.code || e.message); };
+const love = () => root.collection('love');
+const day = (n = 0) => new Date(Date.now() - n * 864e5).toLocaleDateString('en-CA');
+const week = () => 'w' + Math.floor((Date.parse(day()) / 864e5 + 3) / 7);
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+const shrink = f => new Promise((ok, no) => { const i = new Image(); i.onerror = no; i.onload = () => { const k = Math.min(1, 700 / Math.max(i.width, i.height)), c = el('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL('image/jpeg', 0.65)); }; i.src = URL.createObjectURL(f); });
+function media(box, v) {
+  if (v.img?.startsWith('data:image/')) { const i = el('img'); i.src = v.img; i.alt = ''; box.append(i); }
+  if (v.audio?.startsWith('data:audio/')) { const a = el('audio'); a.controls = true; a.src = v.audio; box.append(a); }
+  if (v.link?.startsWith('https://')) { const a = el('a', '', 'افتح اللينك'); a.href = v.link; a.target = '_blank'; a.rel = 'noopener'; box.append(a); }
+}
+const host = $('rshow').closest('details').parentNode;
+function group(title) { const d = el('details', 'group'); d.append(el('summary', '', title)); host.append(d); return d; }
+
+// قوايم مشتركة
+const lists = {};
+[['story','📖 قصتنا','حصل إيه؟','date'], ['map','🗺 خريطة ذكرياتنا','اسم المكان وحكايته','date,img,map'], ['dua','🤲 دعوة ليك','دعوتك'], ['thanks','🙏 شكرًا على','شكرًا على...'],
+ ['songs','🎶 أغانينا','الأغنية وليه بتفكرك بينا','link'], ['movies','🎬 سهرتنا','فيلم أو مسلسل','rate'], ['food','🍳 مطبخنا','الأكلة أو الوصفة','rate'],
+ ['tale','📝 دفتر حكاية','السطر الجاي','turn'], ['voice','🎙 صوت اليوم','عنوان الصوت','audio'], ['gift','🎁 نفسي فيه','نفسي في...','gift'], ['goal','💍 حصالة أهدافنا','الهدف','goal']
+].forEach(([k, title, ph, extra = '']) => {
+  const has = x => extra.split(',').includes(x), d = group(title), text = inp(ph), out = el('div'), f = {};
+  d.append(text);
+  if (has('date')) f.date = inp('التاريخ', 'date');
+  if (has('img')) f.img = inp('صورة', 'file');
+  if (has('link')) f.link = inp('لينك https', 'url');
+  if (has('audio')) { f.audio = inp('ريكورد', 'file'); f.audio.accept = 'audio/*'; }
+  if (has('goal')) f.target = inp('المبلغ المطلوب', 'number');
+  d.append(...Object.values(f), btn('إضافة', async () => {
+    const v = { type: 'x', k, from: me, text: text.value.trim(), date: f.date?.value || day(), at: Date.now() };
+    if (!root || !v.text) return;
+    if (has('turn') && lists.tale.last === me) return fail({ message: 'استنى سطر شريكك' });
+    if (f.img?.files[0]) v.img = await shrink(f.img.files[0]);
+    if (f.audio?.files[0]) v.audio = await read(f.audio.files[0]);
+    if ((v.img || v.audio || '').length > 300000) return fail({ message: 'الملف كبير، قصّره' });
+    if (f.link) v.link = f.link.value.trim();
+    if (f.target) { v.target = +f.target.value || 0; v.saved = 0; }
+    await love().add(v);
+    [text, ...Object.values(f)].forEach(i => { i.value = ''; });
+  }), out);
+  lists[k] = { out, has, last: '' };
+});
+function card(doc) {
+  const v = doc.data(), L = lists[v.k], mine = v.from === me, c = el('div', 'card');
+  c.append(el('p', '', v.text), el('small', '', (mine ? 'مني' : 'من شريكي') + ' · ' + v.date));
+  media(c, v);
+  if (L.has('map')) media(c, { link: 'https://www.google.com/maps/search/' + encodeURIComponent(v.text) });
+  if (L.has('rate')) {
+    c.append(el('small', '', 'تقييمي: ' + (v.rate?.[me] || '—') + ' · شريكي: ' + (v.rate?.[pid] || '—')));
+    [1, 2, 3, 4, 5].forEach(n => c.append(btn(n + '⭐', () => doc.ref.update({ ['rate.' + me]: n }))));
+  }
+  if (L.has('gift') && !mine) c.append(v.claimed ? el('small', '', '🤫 إنت هتجيبها') : btn('هجيبها سرًا', () => doc.ref.update({ claimed: true })));
+  if (L.has('goal')) {
+    const bar = el('progress'), n = inp('مبلغ', 'number'); bar.max = v.target || 1; bar.value = v.saved;
+    c.append(bar, el('small', '', v.saved + ' من ' + v.target), n, btn('زوّد', () => +n.value && doc.ref.update({ saved: F.increment(+n.value) })));
+  }
+  if (mine) c.append(btn('مسح', b => { if (b.textContent === 'مسح') { b.textContent = 'تأكيد؟'; return; } return doc.ref.delete(); }));
+  return c;
+}
+
+// بتظهر لما الاتنين يكتبوا
+const reveals = [['photo','📸 صورة اليوم',day,'كلمة على الصورة',true], ['peace','🕊 ركن الصلح',day,'زعلت من إيه ومحتاج إيه؟'], ['secret','🤫 سر الأسبوع',week,'حاجة عمرك ما قلتها'],
+ ['who','📊 مين فينا؟',week,'اكتب: كيمو أو فاطمة'], ['if','🧭 لو كنا...',week,'إجابتك'], ['dare','🏆 تحدي الأسبوع',week,'نفذت إزاي؟',true]];
+const prompts = { who: ['مين بيصالح الأول؟','مين أغير أكتر؟','مين بينام بدري؟','مين أكتر واحد بينسى؟'], if: ['لو معانا تذكرة لأي مكان نروح فين؟','لو كسبنا مليون أول حاجة إيه؟','لو رجعنا لأول مقابلة هتقول إيه؟'], dare: ['ابعت صورة من طفولتك','اكتب تلات حاجات بتحبها في شريكك','صوّر أقرب حاجة بتفكرك بيه'] };
+const panels = reveals.map(([k, title, period, ph, img]) => {
+  const d = group(title), q = el('p'), text = inp(ph, 'area'), file = img ? inp('صورة', 'file') : null, out = el('div');
+  const send = btn('إرسال', async () => {
+    const v = { text: text.value.trim() };
+    if (file?.files[0]) v.img = await shrink(file.files[0]);
+    if (root && (v.text || v.img)) await root.collection('answers').doc('x' + k + period() + '_' + me).set(v);
+  });
+  d.append(q, text, ...(file ? [file] : []), send, out);
+  return () => {
+    const id = 'x' + k + period() + '_', p = prompts[k];
+    q.textContent = p ? p[+period().slice(1) % p.length] : '';
+    out.textContent = text.value = ''; if (file) file.value = '';
+    let other = null;
+    const show = (who, v) => { const c = el('div', 'card'); c.append(el('small', '', who), el('p', '', v.text)); media(c, v); return c; };
+    subs.push(root.collection('answers').doc(id + me).onSnapshot(s => {
+      text.hidden = send.hidden = s.exists; if (file) file.hidden = s.exists;
+      if (!s.exists || s.metadata.hasPendingWrites || other) return;
+      other = root.collection('answers').doc(id + pid).onSnapshot(o => out.replaceChildren(show('إنت', s.data()), o.exists ? show('شريكك', o.data()) : el('p', '', 'مستنيين شريكك')), fail);
+      subs.push(other);
+    }, fail));
+  };
+});
+
+// زرعة وحيوان وتحيات وقمر وشوق
+const set = v => root && love().doc('vital').set(v, { merge: true });
+const live = group('🌱 زرعتنا وقطتنا وشوقنا'), stats = el('p'), pet = el('p'), longing = inp('مقياس الشوق', 'range'), sky = el('p');
+longing.min = 1; longing.max = 10; longing.onchange = () => set({ miss: { [me]: +longing.value } })?.catch(fail);
+live.append(stats, pet, btn('🍗 أكّلها', () => set({ fed: Date.now() })), btn('🧶 العب معاها', () => set({ played: Date.now() })),
+  btn('☀️ صباح الخير', () => set({ greet: { [day()]: { [me]: 'صباح الخير ☀️' } } })), btn('🌙 تصبح على خير', () => set({ greet: { [day()]: { [me]: 'تصبح على خير 🌙' } } })),
+  el('p', '', 'مقياس الشوق من 1 لـ10'), longing, sky, btn('🌙 بصّ على القمر دلوقتي', () => set({ moon: { from: me, at: Date.now() } })));
+function streak(map) { let n = 0; const both = i => map?.[day(i)]?.[me] && map[day(i)][pid]; for (let i = both(0) ? 0 : 1; both(i); i++) n++; return n; }
+function drawVital() {
+  const v = vital, visits = Object.values(v.days || {}).filter(x => x[me] && x[pid]).length, run = streak(v.days);
+  const phase = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % 29.53) / 29.53;
+  stats.textContent = ['🌰', '🌱', '🌿', '🌳', '🌸'][Math.min(4, Math.floor(visits / 7))] + (v.days?.[day(1)]?.[pid] || v.days?.[day()]?.[pid] ? '' : ' 🥀') + ' أيام سوا: ' + visits + ' · ورا بعض: ' + run + (run >= 30 ? ' · 🔓 المفاجأة: إنتوا أحلى اتنين ❤' : ' · 🔒 المفاجأة بعد ' + (30 - run)) + ' · تحيات ورا بعض: ' + streak(v.greet);
+  pet.textContent = (Date.now() - (v.fed || 0) > 864e5 ? '😿 جعانة' : Date.now() - (v.played || 0) > 864e5 ? '🐱 عايزة تلعب' : '😻 مبسوطة') + (v.greet?.[day()]?.[pid] ? ' · شريكك: ' + v.greet[day()][pid] : '');
+  longing.value = v.miss?.[me] || 1;
+  sky.textContent = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][Math.round(phase * 8) % 8] + ' الساعة ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + (v.miss?.[pid] ? ' · شوق شريكك ' + v.miss[pid] + (v.miss[pid] === 10 ? ' 💞💞💞' : '') : '') + (v.moon?.from === pid && Date.now() - v.moon.at < 36e5 ? ' · شريكك بيبص على القمر' : '');
+}
+
+// ألعاب وكبسولة وملخص
+const play = group('🧩 ألعابنا'), dare = el('p'), word = inp('كلمة السر'), hint = inp('تلميح'), wq = el('p'), guess = inp('تخمينك'), wr = el('p'), pfile = inp('صورة للبازل', 'file'), pmsg = inp('رسالة بعد الحل'), grid = el('div'), pr = el('p');
+let secret = null, pick = null, order = [], puzzle = null;
+grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:2px;direction:ltr;max-width:300px';
+play.append(dare, btn('صراحة', () => { dare.textContent = rand(['إمتى أول مرة حسيت إنك بتحبني؟', 'إيه أكتر حاجة بتخاف تقولها؟', 'إيه أحلى يوم لينا؟']); }), btn('تحدي', () => { dare.textContent = rand(['قلد طريقتي في الكلام', 'ابعت ريكورد بتغني', 'اوصفني بتلات إيموجي']); }),
+  word, hint, btn('خبّي الكلمة', async () => { if (root && word.value.trim()) { await love().doc('word').set({ from: me, word: word.value.trim(), hint: hint.value }); word.value = hint.value = ''; } }),
+  wq, guess, btn('خمّن', () => { if (secret) wr.textContent = guess.value.trim() === secret.word ? 'صح 🎉' : 'لأ، جرّب تاني'; }), wr,
+  pfile, pmsg, btn('ابعت البازل', async () => { if (root && pfile.files[0]) await love().doc('puzzle').set({ img: await shrink(pfile.files[0]), msg: pmsg.value }); }), grid, pr);
+function drawPuzzle() {
+  grid.replaceChildren(...(puzzle ? order : []).map((n, i) => {
+    const t = el('div');
+    t.style.cssText = 'aspect-ratio:1;background-size:300% 300%;background-image:url(' + puzzle.img + ');background-position:' + (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%;outline:' + (pick === i ? '3px solid #ffd23f' : 'none');
+    t.onclick = () => { if (pick === null) pick = i; else { [order[i], order[pick]] = [order[pick], order[i]]; pick = null; } drawPuzzle(); if (order.every((x, j) => x === j)) pr.textContent = 'برافو 🎉 ' + puzzle.msg; };
+    return t;
+  }));
+}
+const more = group('⏳ كبسولة الزمن وملخص الشهر'), sum = el('p');
+more.append(btn('جهّز كبسولة لسنة', () => {
+  const d = new Date(); d.setFullYear(d.getFullYear() + 1);
+  $('ltitle').value = 'كبسولة الزمن'; $('ldate').value = d.toLocaleDateString('en-CA');
+  const box = $('ltext').closest('details'); box.open = true; box.scrollIntoView();
+}), sum);
+
+document.addEventListener('partner', e => {
+  stops.concat(subs).forEach(s => s()); stops = []; subs = []; items = []; vital = {}; secret = puzzle = null;
+  ({ root, me, pid } = e.detail);
+  Object.values(lists).forEach(L => { L.out.textContent = ''; L.last = ''; });
+  wq.textContent = wr.textContent = pr.textContent = sum.textContent = ''; grid.textContent = '';
+  if (!root) return;
+  panels.forEach(f => f());
+  set({ days: { [day()]: { [me]: true } } }).catch(fail);
+  stops = [
+    love().doc('vital').onSnapshot(s => { vital = s.data() || {}; drawVital(); }, fail),
+    love().where('type', '==', 'x').onSnapshot(q => {
+      items = q.docs.sort((a, b) => b.data().at - a.data().at);
+      for (const k in lists) {
+        const L = lists[k], mine = items.filter(d => d.data().k === k);
+        L.last = mine[0]?.data().from || '';
+        if (k === 'story' || k === 'tale') mine.sort((a, b) => a.data().date.localeCompare(b.data().date) || a.data().at - b.data().at);
+        L.out.replaceChildren(...mine.map(card));
+      }
+      const month = items.filter(d => new Date(d.data().at).toLocaleDateString('en-CA').slice(0, 7) === day().slice(0, 7));
+      sum.textContent = 'الشهر ده ضفتوا ' + month.length + ' حاجة: ' + month.slice(0, 5).map(d => d.data().text).join('، ');
+    }, fail),
+    love().doc('word').onSnapshot(s => { const w = s.data(); secret = w && w.from !== me ? w : null; wq.textContent = secret ? 'تلميح شريكك: ' + secret.hint : ''; wr.textContent = ''; }, fail),
+    love().doc('puzzle').onSnapshot(s => { puzzle = s.data() || null; order = [...Array(9).keys()].sort(() => Math.random() - 0.5); pick = null; pr.textContent = ''; drawPuzzle(); }, fail)
+  ];
 });
 })();
 </script>
