@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>حبيبي</title>
+<title>Kimo and Fatima</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#4a1252">
 <style>
 html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 35%,#4a1252,#14163a 55%,#05050f);overflow:hidden;font-family:Arial,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%}
@@ -50,7 +53,7 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
 #menu{width:230px;max-height:75vh;overflow-y:auto;background:linear-gradient(160deg,#3b0d4a,#14163a);border:1px solid #f7348788}
 #menu button{display:block;width:100%;margin:6px 0;padding:14px;text-align:right;border-radius:14px;border-right:4px solid #ffd23f;background:linear-gradient(90deg,#8b5cf6,#f73487)}
 #avatar{width:120px;height:120px;border-radius:50%;border:3px solid #f73487;margin-bottom:10px}
-#avatar[hidden],.field[hidden]{display:none}
+#avatar[hidden],.field[hidden],#authforms[hidden],#ubody[hidden],#install[hidden],#answer[hidden],#ansend[hidden],#asignout[hidden],#vpass[hidden]{display:none}
 .field{display:block;text-align:right;background:#ffffff12;border-radius:14px;padding:10px;margin-bottom:10px}
 .field img{width:100px;border-radius:50%}
 .field input{margin:6px 0 0}
@@ -150,6 +153,18 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
 .aimsg{max-width:90%;padding:10px 14px;border-radius:16px;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;background:#ffffff14;align-self:flex-end;unicode-bidi:plaintext}
 .aimsg.me{align-self:flex-start;background:#8b5cf6}
 #aichat[hidden],#aisetup[hidden]{display:none}
+.group{margin:6px 0 10px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff0a;padding:0 8px}
+.group summary{display:flex;align-items:center;gap:12px;padding:12px 4px;cursor:pointer;font-weight:bold;text-align:right;list-style:none}
+.group summary::-webkit-details-marker{display:none}
+.group summary::after{content:'⌄';margin-inline-start:auto;opacity:.6}
+.group[open] summary::after{content:'⌃'}
+.group summary .ic{background:#8b5cf6}
+#board{position:static;width:100%;height:auto;aspect-ratio:1;background:#fff;border-radius:14px;touch-action:none}
+#xo{display:grid;grid-template-columns:repeat(3,72px);gap:6px;justify-content:center;direction:ltr;margin-bottom:10px}
+#xo button{height:72px;border-radius:14px;padding:0;font-size:30px;background:#ffffff22}
+#moods button{margin:3px;padding:8px 12px;font-size:24px;background:#ffffff1c}
+#gself[hidden],#gguess[hidden],#gsend[hidden]{display:none}
+#person .card small,#people .card small,#friends .card small{margin:0}
 </style>
 </head>
 <body>
@@ -159,11 +174,13 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
   <p id="msg">دوس على الزرار</p>
   <button id="btn">رسالة ليكي ❤</button>
   <button class="wa" id="wa"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 5v-5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg> مراسلة حبيبي</button>
+  <div id="theirmood"></div>
+  <button id="miss">وحشتيني 🥺</button>
   <button id="editnum">تغيير الرقم</button>
   <div id="numbox" hidden><input id="num" type="tel" placeholder="رقم حبيبك بكود الدولة"><button id="numsave">حفظ الرقم</button></div>
 </div>
 <button id="burger" aria-label="القائمة" aria-expanded="false">☰</button>
-<nav id="menu" hidden aria-label="القائمة"><div class="mhead"><b>القائمة</b><button id="mclose" aria-label="إغلاق">✕</button></div><p class="sec">حسابي</p><button id="openP" class="item"><span class="ic" style="background:#8b5cf6" aria-hidden="true">👤</span><span class="tx"><b>ملفي الشخصي</b><small>بياناتي وخصوصيتي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openC" class="item"><span class="ic" style="background:#128c4a" aria-hidden="true">💬</span><span class="tx"><b>الدردشة</b><small>رسائلي ومحادثاتي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openF" class="item"><span class="ic" style="background:#2563eb" aria-hidden="true">⭕</span><span class="tx"><b>الحالات والمنشورات</b><small>صفحتي وحالات أصحابي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openAI" class="item"><span class="ic" style="background:#0f766e" aria-hidden="true">🤖</span><span class="tx"><b>المساعد الذكي</b><small>اسأل واكتب وحلل صور</small></span><span class="go" aria-hidden="true">‹</span></button><p class="sec">مساحتي</p><button id="open" class="item"><span class="ic" style="background:#f73487" aria-hidden="true">📸</span><span class="tx"><b>ذكرياتنا</b><small>صور وفيديوهات</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openA" class="item"><span class="ic" style="background:#0891b2" aria-hidden="true">🎵</span><span class="tx"><b>صوتياتنا</b><small>الأصوات المحفوظة</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openT" class="item"><span class="ic" style="background:#d97706" aria-hidden="true">✅</span><span class="tx"><b>مهام</b><small>تنظيم وترتيب</small></span><span class="go" aria-hidden="true">‹</span></button><p class="sec">الأمان</p><button id="openL" class="item"><span class="ic" style="background:#475569" aria-hidden="true">🔒</span><span class="tx"><b>قفل التطبيق</b><small>رمز اختياري</small></span><span class="go" aria-hidden="true">‹</span></button></nav>
+<nav id="menu" hidden aria-label="القائمة"><div class="mhead"><b>القائمة</b><button id="mclose" aria-label="إغلاق">✕</button></div><button id="openU" class="item"><span class="ic" style="background:#e11d48" aria-hidden="true">💑</span><span class="tx"><b>مساحتنا</b><small>حاجاتنا إحنا الاتنين</small></span><span class="go" aria-hidden="true">‹</span></button><details class="group" name="menu"><summary><span class="ic" aria-hidden="true">👤</span><span class="tx"><b>حسابي</b><small>الملف والدخول والقفل</small></span></summary><button id="openP" class="item"><span class="ic" style="background:#8b5cf6" aria-hidden="true">👤</span><span class="tx"><b>ملفي الشخصي</b><small>بياناتي وخصوصيتي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openL" class="item"><span class="ic" style="background:#475569" aria-hidden="true">🔒</span><span class="tx"><b>قفل التطبيق</b><small>رمز اختياري</small></span><span class="go" aria-hidden="true">‹</span></button></details><details class="group" name="menu"><summary><span class="ic" aria-hidden="true">💬</span><span class="tx"><b>التواصل</b><small>الدردشة والحالات</small></span></summary><button id="openD" class="item"><span class="ic" style="background:#7c3aed" aria-hidden="true">🔎</span><span class="tx"><b>اكتشف الناس</b><small id="reqcount">بحث وطلبات صداقة</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openC" class="item"><span class="ic" style="background:#128c4a" aria-hidden="true">💬</span><span class="tx"><b>الدردشة</b><small>رسائلي ومحادثاتي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openF" class="item"><span class="ic" style="background:#2563eb" aria-hidden="true">⭕</span><span class="tx"><b>الحالات والمنشورات</b><small>صفحتي وحالات أصحابي</small></span><span class="go" aria-hidden="true">‹</span></button></details><details class="group" name="menu"><summary><span class="ic" aria-hidden="true">📸</span><span class="tx"><b>ذكرياتنا</b><small>الصور والأصوات</small></span></summary><button id="open" class="item"><span class="ic" style="background:#f73487" aria-hidden="true">📸</span><span class="tx"><b>ذكرياتنا</b><small>صور وفيديوهات</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openA" class="item"><span class="ic" style="background:#0891b2" aria-hidden="true">🎵</span><span class="tx"><b>صوتياتنا</b><small>الأصوات المحفوظة</small></span><span class="go" aria-hidden="true">‹</span></button></details><button id="openT" class="item"><span class="ic" style="background:#d97706" aria-hidden="true">✅</span><span class="tx"><b>مهام</b><small>تنظيم وترتيب</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openAI" class="item"><span class="ic" style="background:#0f766e" aria-hidden="true">🤖</span><span class="tx"><b>المساعد الذكي</b><small>اسأل واكتب وحلل صور</small></span><span class="go" aria-hidden="true">‹</span></button></nav>
 <div id="shade" hidden></div>
 <section id="ai" class="page" hidden>
   <button id="backAI">رجوع</button>
@@ -199,6 +216,20 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
 <section id="profile" class="page" hidden>
   <button id="backP">رجوع</button>
   <h2>👤 ملفي الشخصي</h2>
+  <details class="group"><summary>🔑 تسجيل الدخول</summary>
+  <p id="authstate">محتاج إنترنت</p>
+  <div id="authforms">
+    <button data-provider="google.com">الدخول بجوجل</button>
+    <button data-provider="facebook.com">الدخول بفيسبوك</button>
+    <button data-provider="github.com">الدخول بـ GitHub</button>
+    <input id="ename" type="text" maxlength="50" placeholder="اسمك (للحساب الجديد)">
+    <input id="email" type="email" dir="ltr" placeholder="الإيميل">
+    <input id="epass" type="password" placeholder="كلمة السر (6 على الأقل)">
+    <button id="esignin">دخول</button> <button id="esignup">حساب جديد</button> <button id="ereset">نسيت كلمة السر؟</button>
+  </div>
+  <button id="asignout" hidden>تسجيل الخروج</button>
+  <p id="autherr"></p>
+  </details>
   <img id="avatar" alt="صورتي" hidden>
   <input id="photo" type="file" accept="image/*">
   <p>كل خانة خاصة بيك لوحدك، إلا لو علّمت على "ظاهر للناس".</p>
@@ -221,6 +252,8 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
   <input id="pin" type="password" placeholder="اكتب الرمز">
   <button id="unlock">فتح</button>
   <p id="perr"></p>
+  <button id="forgot">نسيت الرمز؟</button>
+  <input id="vpass" type="password" placeholder="كلمة سر حسابك" hidden>
 </section>
 <section id="page" class="page" hidden>
   <button id="back">رجوع</button>
@@ -229,6 +262,7 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
   <textarea id="note" rows="3" placeholder="اكتب الذكرى هنا..."></textarea>
   <button id="save">حفظ الذكرى</button>
   <p id="status"></p>
+  <details class="group"><summary>💾 نسخة احتياطية</summary><p>بتحفظ الذكريات والصوتيات والمهام في ملف على موبايلك. خليه في مكان أمين.</p><button id="backup">تنزيل نسخة</button><label class="field">استرجاع من ملف<input id="restore" type="file" accept="application/json,.json"></label><p id="bstatus"></p></details>
   <div id="list"></div>
 </section>
 <section id="audio" class="page" hidden>
@@ -254,6 +288,40 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
   <p id="tcount"></p>
   <div class="tabs"><button data-f="all">الكل</button><button data-f="open">الحالية</button><button data-f="done">المنتهية</button></div>
   <div id="tlist"></div>
+</section>
+<section id="us" class="page" hidden>
+  <button id="backU">رجوع</button>
+  <h2>💑 مساحتنا</h2>
+  <p id="ustatus"></p>
+  <label class="field">شريكي (من الدردشة)<select id="partner"></select></label>
+  <button id="notify">🔔 تفعيل الإشعارات</button> <button id="install" hidden>📲 تثبيت التطبيق</button>
+  <div id="ubody" hidden>
+<details class="group"><summary>⏳ عداد علاقتنا والمناسبات</summary><p id="days"></p><label class="field">أول يوم لينا<input id="start" type="date"></label>
+<input id="evname" maxlength="50" placeholder="اسم المناسبة أو عيد الميلاد"><input id="evdate" type="date" aria-label="تاريخ المناسبة"><button id="evadd">إضافة</button><div id="events"></div></details>
+<details class="group"><summary>❓ سؤال اليوم</summary><p id="question"></p><textarea id="answer" rows="2" maxlength="500" placeholder="إجابتك"></textarea><button id="ansend">إرسال</button><p id="mineans"></p><p id="theirans"></p></details>
+<details class="group"><summary>📸 ذكريات مشتركة</summary><input id="sfile" type="file" accept="image/*"><label class="field">تاريخ الذكرى<input id="sdate" type="date"></label><textarea id="stext" rows="2" maxlength="500" placeholder="اكتب الذكرى"></textarea><button id="sadd">حفظ لينا إحنا الاتنين</button><div id="onday"></div><div id="smem"></div></details>
+<details class="group"><summary>🌠 قايمة أحلامنا</summary><input id="wtext" maxlength="100" placeholder="نفسنا نعمل إيه؟"><button id="wadd">إضافة</button><div id="wishes"></div></details>
+<details class="group"><summary>💌 رسائل للمستقبل</summary><input id="ltitle" maxlength="50" placeholder="عنوان الرسالة"><textarea id="ltext" rows="3" maxlength="2000" placeholder="الرسالة"></textarea><label class="field">تتفتح يوم<input id="ldate" type="date"></label><button id="ladd">قفل الرسالة</button><div id="letters"></div></details>
+<details class="group"><summary>😊 مزاجي النهارده</summary><div id="moods"></div><p id="moodstate"></p></details>
+<details class="group"><summary>🎨 لوحة الرسم المشتركة</summary><canvas id="board" width="600" height="600"></canvas><input id="color" type="color" value="#f73487" aria-label="اللون"><button id="wipe">مسح اللوحة</button></details>
+<details class="group"><summary>⭕ إكس أو</summary><p id="xostate"></p><div id="xo"></div><button id="xonew">دور جديد</button></details>
+<details class="group"><summary>🧠 مين يعرف التاني أكتر</summary><p id="gq"></p><input id="gself" maxlength="100" placeholder="إجابتك إنت"><input id="gguess" maxlength="100" placeholder="تتوقع شريكك هيقول إيه؟"><button id="gsend">إرسال</button><p id="gresult"></p><button id="gnext">السؤال اللي بعده</button></details>
+<details class="group"><summary>🎲 قرعة الخروجة</summary><input id="otext" maxlength="60" placeholder="أكلة أو فسحة"><button id="oadd">إضافة</button><div id="options"></div><button id="draw">اختارلنا 🎲</button><p id="picked"></p></details>
+<details class="group"><summary>🎟 كوبونات حب</summary><input id="ctext" maxlength="80" placeholder="مثلاً: عزومة على حسابي"><button id="cadd">اهديه لشريكي</button><div id="coupons"></div></details>
+<details class="group"><summary>🫙 برطمان "بحبك عشان"</summary><input id="rtext" maxlength="200" placeholder="بحبك عشان..."><button id="radd">حط في البرطمان</button> <button id="rpull">طلّع ورقة</button><p id="rshow"></p></details>
+  </div>
+</section>
+<section id="find-page" class="page" hidden>
+  <button id="backD">رجوع</button>
+  <h2>🔎 اكتشف الناس</h2>
+  <p id="dstatus"></p>
+  <label class="field"><input id="discover" type="checkbox"> اظهرني في البحث</label>
+  <label class="field"><input id="stealth" type="checkbox"> وضع التخفي (مش ظاهر في البحث ولا متصل)</label>
+  <div id="person"></div>
+  <details class="group" open><summary>🟢 المتصلين دلوقتي</summary><input id="dname" type="search" placeholder="الاسم"><input id="dcountry" type="search" placeholder="البلد"><input id="dhobby" type="search" placeholder="الاهتمامات"><button id="drefresh">تحديث</button><div id="people"></div></details>
+  <details class="group"><summary>🤝 طلبات الصداقة وأصحابي</summary><div id="friends"></div></details>
+  <details class="group"><summary>🔳 كود QR بتاعي</summary><p>اللي يصوره بكاميرا الموبايل يقدر يبعتلك طلب صداقة.</p><div id="qr"></div></details>
+  <details class="group"><summary>🚫 المحظورين</summary><div id="blocked"></div></details>
 </section>
 <section id="chat" class="page" hidden>
   <button id="backC">رجوع</button>
@@ -551,7 +619,7 @@ async function getCode(user) {
     if ((await idRef.get()).exists) continue;
     const b = db.batch();
     b.set(idRef, { uid: user.uid });
-    b.set(ref, { name: (user.displayName || 'مستخدم').slice(0, 50), code });
+    b.set(ref, { name: (user.displayName || window.signupName || 'مستخدم').slice(0, 50), code });
     await b.commit();
     return code;
   }
@@ -559,7 +627,8 @@ async function getCode(user) {
 }
 
 // آخر ظهور
-const hidden = () => { try { return localStorage.getItem('hideSeen') === '1'; } catch (e) { return false; } };
+const hidden = () => { try { return localStorage.getItem('hideSeen') === '1' || window.stealth; } catch (e) { return false; } };
+window.beatNow = () => { beat(); if (me && window.stealth) db.collection('presence').doc(me.uid).delete().catch(() => {}); };
 const beat = () => { if (me && !hidden() && !document.hidden) db.collection('presence').doc(me.uid).set({ at: now() }).catch(() => {}); };
 setInterval(beat, 60000);
 document.addEventListener('visibilitychange', beat);
@@ -608,7 +677,7 @@ $('find').onclick = async () => {
     const id = await db.collection('ids').doc(code).get();
     if (!id.exists || id.data().uid === me.uid) { $('cstatus').textContent = 'مفيش حد بالـ ID ده'; return; }
     const u = (await db.collection('users').doc(id.data().uid).get()).data();
-    openChat(id.data().uid, u.name);
+    window.viewPerson(id.data().uid, u.name);
   } catch (e) { fail(e); }
 };
 
@@ -688,6 +757,7 @@ function actions(d) {
 function setReply(t) { reply = t; $('replybar').hidden = !t; $('replytext').textContent = t; }
 $('noreply').onclick = () => setReply('');
 
+window.openChat = openChat;
 function openChat(uid, name) {
   leave();
   window.peer = { uid, name: name || 'مستخدم' };
@@ -711,7 +781,7 @@ async function post(data, label) {
   b.set(chat.collection('messages').doc(), { from: me.uid, at: now(), ...data });
   setReply('');
   try { await b.commit(); return true; }
-  catch (e) { $('cstatus').textContent = 'الرسالة متبعتتش'; return false; }
+  catch (e) { $('cstatus').textContent = e.code === 'permission-denied' ? 'ابعت طلب صداقة واستنى القبول الأول' : 'الرسالة متبعتتش'; return false; }
 }
 
 $('send').onclick = async () => {
@@ -882,16 +952,18 @@ function addRow(box, key, input) {
 }
 addRow($('fields'), 'الصورة');
 Object.entries(groups).forEach(([title, keys]) => {
-  const h = document.createElement('h3');
+  const box = document.createElement('details'), h = document.createElement('summary');
+  box.className = 'group';
   h.textContent = title;
-  $('fields').append(h);
+  box.append(h);
+  $('fields').append(box);
   keys.forEach(k => {
     const el = document.createElement('input');
     el.type = k === 'تاريخ الميلاد' ? 'date' : 'text';
     el.maxLength = 200;
     el.setAttribute('aria-label', k);
     inputs[k] = el;
-    addRow($('fields'), k, el);
+    addRow(box, k, el);
   });
 });
 
@@ -971,21 +1043,113 @@ $('unlock').onclick = async () => {
   else $('perr').textContent = 'الرمز غلط';
   $('pin').value = '';
 };
+// نسيت الرمز: التأكد بنفس حساب جوجل
+let checker = null;
+const remember = u => { write('lockUid', u ? u.uid : null); write('lockProvider', u ? u.providerData[0]?.providerId || null : null); };
+if (window.firebase) {
+  checker = firebase.initializeApp(firebase.app().options, 'verify').auth();
+  checker.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(() => {});
+  // ربط القفل بالحساب المسجل دخوله
+  firebase.auth().onAuthStateChanged(u => { if (u && read('lock') && !read('lockUid')) remember(u); });
+}
+$('forgot').onclick = async () => {
+  const owner = read('lockUid');
+  if (!checker) { $('perr').textContent = 'محتاج إنترنت'; return; }
+  if (!owner) { $('perr').textContent = 'القفل ده مش مربوط بحساب جوجل، فمينفعش استرجاعه'; return; }
+  const kind = read('lockProvider') || 'google.com';
+  if (kind === 'password' && $('vpass').hidden) {
+    $('vpass').hidden = false;
+    $('perr').textContent = 'اكتب كلمة سر حسابك ودوس "نسيت الرمز؟" تاني';
+    return;
+  }
+  try {
+    let result;
+    if (kind === 'password') {
+      const email = firebase.auth().currentUser?.email;
+      if (!email) throw new Error('سجّل الدخول الأول');
+      result = await checker.signInWithEmailAndPassword(email, $('vpass').value);
+    } else result = await checker.signInWithPopup(window.makeProvider(kind));
+    const { user } = result;
+    const same = user.uid === owner;
+    await checker.signOut();
+    if (!same) { $('perr').textContent = 'ده مش نفس الحساب المربوط بالقفل'; return; }
+    write('lock', null);
+    remember(null);
+    $('vpass').value = '';
+    $('vpass').hidden = true;
+    $('pin').value = $('perr').textContent = '';
+    $('locked').hidden = true;
+    lockState();
+    $('lockpage').hidden = false;
+    $('lerr').textContent = 'اتأكدنا إنه إنت ❤ اكتب رمز جديد';
+  } catch (e) { $('perr').textContent = 'معرفتش أتأكد من الحساب: ' + (e.code || e.message); }
+};
 $('lset').onclick = async () => {
   const a = $('p1').value, b = $('p2').value;
   if (a.length < 4 || a !== b) { $('lerr').textContent = 'الرمز 4 على الأقل، ولازم الخانتين زي بعض'; return; }
   write('lock', await hash(a));
-  $('p1').value = $('p2').value = $('lerr').textContent = '';
+  const user = window.firebase ? firebase.auth().currentUser : null;
+  remember(user);
+  $('p1').value = $('p2').value = '';
+  $('lerr').textContent = user ? '' : 'سجّل دخول من الدردشة عشان تقدر تسترجع الرمز لو نسيته';
   lockState();
 };
 $('loff').onclick = async () => {
   if (await hash($('p1').value) !== read('lock')) { $('lerr').textContent = 'اكتب الرمز الحالي في أول خانة'; return; }
   write('lock', null);
+  remember(null);
   $('p1').value = $('lerr').textContent = '';
   lockState();
 };
 $('openL').onclick = () => { menu(false); lockState(); $('lockpage').hidden = false; };
 $('backL').onclick = () => { $('lockpage').hidden = true; };
+})();
+</script>
+<script>
+// ===== تسجيل الدخول =====
+(() => {
+if (!window.firebase) return;
+const auth = firebase.auth(), F = firebase.auth;
+window.makeProvider = id => {
+  const p = id === 'facebook.com' ? new F.FacebookAuthProvider() : id === 'github.com' ? new F.GithubAuthProvider() : new F.GoogleAuthProvider();
+  if (id === 'google.com') p.setCustomParameters({ prompt: 'select_account' });
+  return p;
+};
+const messages = {
+  'auth/operation-not-allowed': 'الطريقة دي لسه مش متفعّلة في Firebase',
+  'auth/account-exists-with-different-credential': 'الإيميل ده مسجّل بطريقة تانية، ادخل بيها',
+  'auth/email-already-in-use': 'الإيميل ده عنده حساب، دوس دخول',
+  'auth/invalid-email': 'الإيميل مش مكتوب صح',
+  'auth/weak-password': 'كلمة السر لازم 6 على الأقل',
+  'auth/invalid-credential': 'الإيميل أو كلمة السر غلط',
+  'auth/popup-blocked': 'المتصفح منع نافذة الدخول'
+};
+const say = t => { $('autherr').textContent = t; };
+const run = async fn => {
+  say('');
+  try { await fn(); }
+  catch (e) { say(messages[e.code] || 'حصل خطأ: ' + (e.code || e.message)); }
+};
+document.querySelectorAll('[data-provider]').forEach(b => b.onclick = () => run(() => auth.signInWithPopup(makeProvider(b.dataset.provider))));
+const email = () => $('email').value.trim();
+$('esignin').onclick = () => run(() => auth.signInWithEmailAndPassword(email(), $('epass').value));
+$('esignup').onclick = () => run(async () => {
+  const name = $('ename').value.trim();
+  window.signupName = name;
+  const { user } = await auth.createUserWithEmailAndPassword(email(), $('epass').value);
+  if (name) await user.updateProfile({ displayName: name });
+});
+$('ereset').onclick = () => run(async () => {
+  await auth.sendPasswordResetEmail(email());
+  say('لو الإيميل مسجّل، هتوصلك رسالة تغيّر منها كلمة السر');
+});
+$('asignout').onclick = () => $('logout').onclick();
+auth.onAuthStateChanged(u => {
+  $('authforms').hidden = !!u;
+  $('asignout').hidden = !u;
+  $('epass').value = '';
+  $('authstate').textContent = u ? 'إنت داخل بـ ' + (u.email || u.displayName || 'حسابك') : 'مش مسجّل دخول';
+});
 })();
 </script>
 <script>
@@ -1305,6 +1469,618 @@ $('aisend').onclick = ask;
 document.querySelectorAll('#aitools button').forEach(b => b.onclick = () => { $('aitext').value = b.dataset.p; $('aitext').focus(); });
 $('openAI').onclick = () => { menu(false); view(); $('ai').hidden = false; };
 $('backAI').onclick = () => { $('ai').hidden = true; };
+})();
+</script>
+<script>
+// ===== مساحتنا =====
+(() => {
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const status = t => { $('ustatus').textContent = t; $('msg').textContent = t; };
+
+// التثبيت والإشعارات
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installer = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
+$('install').onclick = () => { if (installer) installer.prompt(); installer = null; $('install').hidden = true; };
+const allowed = () => 'Notification' in window && Notification.permission === 'granted';
+async function alertMe(title, body) {
+  if (!allowed()) return;
+  try { (await navigator.serviceWorker.ready).showNotification(title, { body, icon: 'icon-192.png', dir: 'rtl' }); } catch (e) {}
+}
+$('notify').onclick = async () => {
+  if (!('Notification' in window)) return status('المتصفح ده مش بيدعم الإشعارات');
+  const answer = await Notification.requestPermission();
+  status(answer === 'granted' ? 'الإشعارات اتفعلت 🔔' : 'لازم تسمح بالإشعارات من إعدادات المتصفح');
+};
+
+$('openU').onclick = () => { menu(false); $('us').hidden = false; };
+$('backU').onclick = () => { $('us').hidden = true; };
+const needPartner = () => { $('us').hidden = false; status('سجّل دخول واختار شريكك الأول'); };
+$('miss').onclick = needPartner;
+if (!window.firebase) { $('ustatus').textContent = 'محتاج إنترنت'; return; }
+
+const db = firebase.firestore(), FV = firebase.firestore.FieldValue;
+let me = null, pid = '', root = null, stops = [], dayStops = [], chatStop = null, day = '', pinged = 0;
+const fail = e => status(e.code === 'permission-denied' ? 'لازم تضيف قواعد Firestore الجديدة' : 'حصل خطأ: ' + (e.code || e.message));
+const ms = t => (t && t.toMillis ? t.toMillis() : 0);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const local = v => new Date(v + 'T00:00:00');
+const show = v => local(v).toLocaleDateString('ar-EG');
+const love = () => root.collection('love');
+const add = data => love().add({ ...data, from: me.uid, at: FV.serverTimestamp() });
+function remover(ref) {
+  const b = el('button', '', 'مسح');
+  b.onclick = () => { if (b.textContent === 'مسح') { b.textContent = 'تأكيد؟'; return; } ref.delete().catch(fail); };
+  return b;
+}
+
+const questions = ['إيه أكتر حاجة بتحبها فيا؟','إيه أحلى يوم عدى علينا؟','لو نسافر بكرة، نروح فين؟','إيه أول انطباع أخدته عني؟','إيه الأكلة اللي نفسك ناكلها سوا؟','إيه حاجة صغيرة بعملها بتفرحك؟','شايفنا فين بعد خمس سنين؟','إيه الأغنية اللي بتفكرك بيا؟','إيه حاجة نفسك نتعلمها سوا؟','إيه أكتر موقف ضحكنا فيه؟','محتاج مني إيه الأيام دي؟','إيه حلمك اللي لسه ماقلتهوليش؟','إمتى حسيت إنك بتحبني؟','إيه شكل يومنا المثالي؟'];
+
+function loadDay() {
+  dayStops.forEach(x => x()); dayStops = [];
+  day = today();
+  $('question').textContent = questions[Math.floor(Date.parse(day) / 864e5) % questions.length];
+  $('mineans').textContent = $('theirans').textContent = $('answer').value = '';
+  const answers = root.collection('answers');
+  let partnerStop = null;
+  dayStops.push(answers.doc(day + '_' + me.uid).onSnapshot(d => {
+    $('answer').hidden = $('ansend').hidden = d.exists;
+    if (!d.exists) { $('theirans').textContent = 'إجابة شريكك هتظهر بعد ما تجاوب'; return; }
+    $('mineans').textContent = 'إجابتك: ' + d.data().text;
+    if (partnerStop || d.metadata.hasPendingWrites) return;
+    partnerStop = answers.doc(day + '_' + pid).onSnapshot(o => { $('theirans').textContent = o.exists ? 'إجابة شريكك: ' + o.data().text : 'لسه ماجاوبش'; }, fail);
+    dayStops.push(partnerStop);
+  }, fail));
+}
+setInterval(() => { if (root && day !== today()) loadDay(); }, 60000);
+$('ansend').onclick = () => {
+  const text = $('answer').value.trim();
+  if (root && text) root.collection('answers').doc(day + '_' + me.uid).set({ text }).catch(fail);
+};
+
+function counter(config) {
+  $('start').value = config.start || '';
+  const n = config.start ? Math.floor((local(today()) - local(config.start)) / 864e5 + 0.5) : -1;
+  $('days').textContent = n >= 0 ? 'بقالنا سوا ' + n + ' يوم ❤' : 'حددوا أول يوم ليكم';
+  const now = local(today());
+  const list = Object.entries(config.events || {}).map(([id, v]) => {
+    const d = local(v.date);
+    d.setFullYear(now.getFullYear());
+    if (d < now) d.setFullYear(now.getFullYear() + 1);
+    return { id, ...v, left: Math.round((d - now) / 864e5) };
+  }).sort((a, b) => a.left - b.left);
+  $('events').replaceChildren(...list.map(v => {
+    const c = el('div', 'card'), b = el('button', '', 'مسح');
+    c.append(el('p', '', v.name + ' · ' + show(v.date)), el('small', '', v.left ? 'فاضل ' + v.left + ' يوم' : 'النهارده 🎉'), b);
+    b.onclick = () => love().doc('config').update({ ['events.' + v.id]: FV.delete() }).catch(fail);
+    const seen = 'ev:' + v.id + ':' + today();
+    if (v.left <= 1 && allowed() && !localStorage.getItem(seen)) {
+      localStorage.setItem(seen, '1');
+      alertMe('مناسبة قربت 🎉', v.name + (v.left ? ' بكرة' : ' النهارده'));
+    }
+    return c;
+  }));
+}
+$('start').onchange = () => root && love().doc('config').set({ start: $('start').value }, { merge: true }).catch(fail);
+$('evadd').onclick = () => {
+  const name = $('evname').value.trim(), date = $('evdate').value;
+  if (!root || !name || !date) return;
+  love().doc('config').set({ events: { ['e' + Date.now()]: { name, date } } }, { merge: true }).catch(fail);
+  $('evname').value = $('evdate').value = '';
+};
+
+function lists(docs) {
+  const of = type => docs.filter(d => d.data().type === type).sort((a, b) => ms(b.data().at) - ms(a.data().at));
+  const when = d => d.data().on || new Date(ms(d.data().at) || Date.now()).toISOString().slice(0, 10);
+  const memories = of('memory').sort((a, b) => when(b).localeCompare(when(a)));
+  const old = memories.filter(d => when(d).slice(5) === today().slice(5) && when(d) < today());
+  $('onday').replaceChildren(...old.map(d => el('p', '', '🕰 زي النهارده سنة ' + when(d).slice(0, 4) + ': ' + (d.data().text || 'صورة'))));
+  $('smem').replaceChildren(...memories.map(d => {
+    const m = d.data(), c = el('div', 'card');
+    if (m.img?.startsWith('data:image/')) { const i = el('img'); i.src = m.img; i.alt = ''; c.append(i); }
+    c.append(el('small', '', show(when(d))), el('p', '', m.text), remover(d.ref));
+    return c;
+  }));
+  $('wishes').replaceChildren(...of('wish').map(d => {
+    const w = d.data(), row = el('div', 'card task' + (w.done ? ' done' : '')), box = el('input'), info = el('div');
+    box.type = 'checkbox'; box.checked = !!w.done;
+    box.onchange = () => d.ref.update({ done: box.checked }).catch(fail);
+    info.append(el('b', '', w.text));
+    row.append(box, info, remover(d.ref));
+    return row;
+  }));
+  $('letters').replaceChildren(...of('letter').map(d => {
+    const l = d.data(), c = el('div', 'card'), mine = l.from === me.uid, ready = Date.now() >= ms(l.openAt);
+    c.append(el('p', '', '💌 ' + l.title), el('small', '', (mine ? 'مني' : 'ليا') + ' · تتفتح ' + new Date(ms(l.openAt)).toLocaleDateString('ar-EG')));
+    if (ready || mine) {
+      const b = el('button', '', 'فتح');
+      b.onclick = async () => {
+        try { const body = await root.collection('letters').doc(d.id).get(); b.replaceWith(el('p', '', body.data().text)); }
+        catch (e) { status('لسه ميعادها ماجاش'); }
+      };
+      c.append(b);
+    } else c.append(el('small', '', '🔒 مقفولة'));
+    return c;
+  }));
+}
+
+$('wadd').onclick = () => {
+  const text = $('wtext').value.trim();
+  if (!root || !text) return;
+  add({ type: 'wish', text, done: false }).catch(fail);
+  $('wtext').value = '';
+};
+const shrink = f => new Promise((ok, no) => {
+  const img = new Image();
+  img.onerror = no;
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = el('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    ok(c.toDataURL('image/jpeg', 0.7));
+  };
+  img.src = URL.createObjectURL(f);
+});
+$('sadd').onclick = async () => {
+  const text = $('stext').value.trim(), f = $('sfile').files[0];
+  if (!root || (!text && !f)) return;
+  try {
+    const data = { type: 'memory', text, on: $('sdate').value || today() };
+    if (f) data.img = await shrink(f);
+    if (data.img?.length >= 900000) return status('الصورة كبيرة قوي');
+    await add(data);
+    $('stext').value = $('sfile').value = $('sdate').value = '';
+  } catch (e) { fail(e); }
+};
+$('ladd').onclick = async () => {
+  const title = $('ltitle').value.trim(), text = $('ltext').value.trim(), date = $('ldate').value;
+  if (!root || !title || !text || !date || date <= today()) return status('اكتب العنوان والرسالة واختار يوم جاي');
+  const ref = love().doc(), openAt = firebase.firestore.Timestamp.fromDate(local(date)), batch = db.batch();
+  batch.set(ref, { type: 'letter', from: me.uid, title, openAt, at: FV.serverTimestamp() });
+  batch.set(root.collection('letters').doc(ref.id), { from: me.uid, text, openAt });
+  try { await batch.commit(); $('ltitle').value = $('ltext').value = $('ldate').value = ''; }
+  catch (e) { fail(e); }
+};
+
+function hearts() {
+  for (let i = 0; i < 25; i++) {
+    const h = el('span', 'f', '❤️');
+    h.style.left = Math.random() * 95 + '%';
+    h.style.fontSize = 18 + Math.random() * 28 + 'px';
+    h.style.animationDelay = Math.random() + 's';
+    h.style.zIndex = 30;
+    h.onanimationend = () => h.remove();
+    document.body.appendChild(h);
+  }
+}
+$('miss').onclick = () => {
+  if (!root) return needPartner();
+  love().doc('ping').set({ from: me.uid, at: FV.serverTimestamp() }).then(() => { $('msg').textContent = 'وصلت 🥺❤'; }).catch(fail);
+};
+
+function connect(id) {
+  stops.concat(dayStops).forEach(x => x()); stops = []; dayStops = []; root = null; pid = id;
+  $('ubody').hidden = !id;
+  ['events', 'smem', 'wishes', 'letters'].forEach(x => { $(x).textContent = ''; });
+  $('ustatus').textContent = '';
+  if (me && id) root = db.collection('chats').doc([me.uid, id].sort().join('_'));
+  document.dispatchEvent(new CustomEvent('partner', { detail: { root, me: me?.uid, pid: id } }));
+  if (!root) return;
+  stops = [
+    love().doc('config').onSnapshot(d => counter(d.data() || {}), fail),
+    love().where('type', 'in', ['memory', 'wish', 'letter']).onSnapshot(q => lists(q.docs), fail),
+    love().doc('ping').onSnapshot(d => {
+      const p = d.data(), t = ms(p?.at), key = 'ping:' + me.uid;
+      if (!p || p.from === me.uid || !t || t <= Math.max(pinged, +localStorage.getItem(key) || 0)) return;
+      pinged = t; localStorage.setItem(key, t);
+      if (Date.now() - t > 86400000) return;
+      hearts();
+      $('msg').textContent = 'وحشتك أوي 🥺❤';
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      alertMe('وحشتيني 🥺', 'حد بيفكر فيك دلوقتي ❤');
+    }, fail)
+  ];
+  loadDay();
+}
+$('partner').onchange = () => { localStorage.setItem('partner:' + me.uid, $('partner').value); connect($('partner').value); };
+
+firebase.auth().onAuthStateChanged(user => {
+  if (chatStop) chatStop();
+  me = user;
+  connect('');
+  $('partner').replaceChildren(new Option(user ? 'اختار شريكك' : 'سجّل دخول الأول', ''));
+  if (!user) return;
+  let first = true;
+  const names = {}, last = {};
+  chatStop = db.collection('chats').where('members', 'array-contains', user.uid).onSnapshot(async q => {
+    const fresh = first;
+    first = false;
+    for (const d of q.docs) {
+      const c = d.data(), id = c.members.find(u => u !== user.uid);
+      if (!id) continue;
+      const changed = ms(c.at) > (last[id] || 0);
+      if (ms(c.at)) last[id] = ms(c.at);
+      if (!(id in names)) {
+        names[id] = (await db.collection('users').doc(id).get().catch(() => null))?.data()?.name || 'مستخدم';
+        if (me !== user) return;
+        $('partner').add(new Option(names[id], id));
+        if (localStorage.getItem('partner:' + user.uid) === id) { $('partner').value = id; connect(id); }
+      }
+      if (!fresh && changed && c.from !== user.uid && document.hidden) alertMe(names[id], c.last);
+    }
+  }, fail);
+});
+})();
+</script>
+<script>
+// ===== ألعاب وإضافات مساحتنا =====
+(() => {
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+let root = null, me = '', pid = '', stops = [], gameStops = [], options = [], reasons = [], xo = null, qn = 0;
+const fail = e => { $('ustatus').textContent = e.code === 'permission-denied' ? 'لازم تضيف قواعد Firestore' : 'حصل خطأ: ' + (e.code || e.message); };
+const doc = id => root.collection('love').doc(id);
+const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
+const add = data => root.collection('love').add({ ...data, from: me, at: stamp() });
+const today = () => new Date().toLocaleDateString('en-CA');
+const any = a => a[Math.floor(Math.random() * a.length)];
+function remover(ref) {
+  const b = el('button', '', 'مسح');
+  b.onclick = () => { if (b.textContent === 'مسح') { b.textContent = 'تأكيد؟'; return; } ref.delete().catch(fail); };
+  return b;
+}
+
+// المزاج
+['😍', '😊', '😌', '🥺', '😴', '😔', '😡', '🤒'].forEach(e => {
+  const b = el('button', '', e);
+  b.onclick = () => root && doc('mood').set({ [me]: { e, day: today() } }, { merge: true }).catch(fail);
+  $('moods').append(b);
+});
+
+// الرسم
+const board = $('board'), pen = board.getContext('2d');
+let line = null;
+function paint(l) {
+  pen.strokeStyle = l.c; pen.lineWidth = 7; pen.lineCap = pen.lineJoin = 'round';
+  pen.beginPath();
+  l.p.forEach(([x, y], i) => i ? pen.lineTo(x, y) : pen.moveTo(x, y));
+  pen.stroke();
+}
+const at = e => { const r = board.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 600 / r.width), Math.round((e.clientY - r.top) * 600 / r.height)]; };
+board.onpointerdown = e => { if (!root) return; board.setPointerCapture(e.pointerId); const p = at(e); line = { c: $('color').value, p: [p, p] }; paint(line); };
+board.onpointermove = e => { if (!line || line.p.length > 400) return; line.p.push(at(e)); paint(line); };
+board.onpointerup = board.onpointercancel = () => {
+  if (line && root) doc('board').set({ lines: firebase.firestore.FieldValue.arrayUnion(JSON.stringify(line)) }, { merge: true }).catch(fail);
+  line = null;
+};
+$('wipe').onclick = () => root && doc('board').set({ lines: [] }).catch(fail);
+
+// إكس أو
+const wins = ['012', '345', '678', '036', '147', '258', '048', '246'];
+const winner = b => wins.map(w => [...w].map(i => b[i])).find(t => t[0] !== '-' && t[0] === t[1] && t[1] === t[2])?.[0];
+for (let i = 0; i < 9; i++) {
+  const b = el('button');
+  b.onclick = () => {
+    if (!root || !xo) return;
+    const ref = doc('xo');
+    firebase.firestore().runTransaction(async t => {
+      const g = (await t.get(ref)).data();
+      if (!g || g.turn !== me || g.board[i] !== '-' || winner(g.board)) return;
+      const next = g.board.slice(0, i) + (g.x === me ? 'X' : 'O') + g.board.slice(i + 1);
+      t.update(ref, { board: next, turn: pid });
+    }).catch(fail);
+  };
+  $('xo').append(b);
+}
+function game(g) {
+  xo = g;
+  const b = g?.board || '---------', w = winner(b), mark = g?.x === me ? 'X' : 'O';
+  [...$('xo').children].forEach((c, i) => { c.textContent = b[i] === '-' ? '' : b[i]; });
+  $('xostate').textContent = !g ? 'دوس دور جديد' : w ? (w === mark ? 'كسبت 🎉' : 'شريكك كسب ❤') : !b.includes('-') ? 'تعادل' : (g.turn === me ? 'دورك' : 'دور شريكك') + ' (إنت ' + mark + ')';
+}
+$('xonew').onclick = () => root && doc('xo').set({ board: '---------', x: me, turn: me }).catch(fail);
+
+// مين يعرف التاني أكتر
+const quiz = ['أكتر أكلة بتحبها؟', 'لونك المفضل؟', 'أكتر حاجة بتضايقك؟', 'نفسك تسافر فين؟', 'مشروبك المفضل؟', 'أغنيتك المفضلة؟', 'إيه اللي بيفرحك بسرعة؟', 'بتخاف من إيه؟', 'فيلمك المفضل؟', 'أحلى هدية تتمناها؟'];
+const same = (a, b) => a.trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه') === b.trim().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه');
+function question() {
+  gameStops.forEach(x => x()); gameStops = [];
+  $('gq').textContent = (qn + 1) + '. ' + quiz[qn];
+  $('gself').value = $('gguess').value = $('gresult').textContent = '';
+  if (!root) return;
+  const answers = root.collection('answers'), key = 'g' + qn + '-';
+  let other = null;
+  gameStops.push(answers.doc(key + 'q_' + me).onSnapshot(d => {
+    $('gself').hidden = $('gguess').hidden = $('gsend').hidden = d.exists;
+    if (!d.exists) return;
+    $('gresult').textContent = 'مستنيين شريكك يجاوب';
+    if (other || d.metadata.hasPendingWrites) return;
+    const mine = d.data();
+    other = answers.doc(key + 'q_' + pid).onSnapshot(o => {
+      if (!o.exists) return;
+      const t = o.data();
+      $('gresult').textContent = 'شريكك قال: ' + t.self + ' · إنت توقعت: ' + mine.guess + (same(t.self, mine.guess) ? ' ✅' : ' ❌') + ' | هو توقع عنك: ' + t.guess + (same(t.guess, mine.self) ? ' ✅' : ' ❌');
+    }, fail);
+    gameStops.push(other);
+  }, fail));
+}
+$('gsend').onclick = () => {
+  const self = $('gself').value.trim(), guess = $('gguess').value.trim();
+  if (root && self && guess) root.collection('answers').doc('g' + qn + '-q_' + me).set({ self, guess }).catch(fail);
+};
+$('gnext').onclick = () => { qn = (qn + 1) % quiz.length; question(); };
+
+// القرعة والكوبونات والبرطمان
+function push(input, data) {
+  const text = $(input).value.trim();
+  if (!root || !text) return;
+  add({ ...data, text }).catch(fail);
+  $(input).value = '';
+}
+$('oadd').onclick = () => push('otext', { type: 'option' });
+$('cadd').onclick = () => push('ctext', { type: 'coupon', used: false });
+$('radd').onclick = () => push('rtext', { type: 'reason' });
+$('draw').onclick = () => root && options.length && doc('pick').set({ text: any(options) }).catch(fail);
+$('rpull').onclick = () => { $('rshow').textContent = reasons.length ? '💗 ' + any(reasons) : 'لسه شريكك ماحطش ورق'; };
+
+function lists(docs) {
+  const of = type => docs.filter(d => d.data().type === type);
+  options = of('option').map(d => d.data().text);
+  reasons = of('reason').filter(d => d.data().from !== me).map(d => d.data().text);
+  $('options').replaceChildren(...of('option').map(d => { const c = el('div', 'card'); c.append(el('p', '', d.data().text), remover(d.ref)); return c; }));
+  $('coupons').replaceChildren(...of('coupon').map(d => {
+    const k = d.data(), c = el('div', 'card');
+    c.append(el('p', '', '🎟 ' + k.text), el('small', '', (k.from === me ? 'هدية مني' : 'هدية ليا') + (k.used ? ' · اتستخدم ✓' : '')));
+    if (k.from !== me && !k.used) {
+      const b = el('button', '', 'استخدم');
+      b.onclick = () => d.ref.update({ used: true }).catch(fail);
+      c.append(b);
+    }
+    return c;
+  }));
+}
+
+document.addEventListener('partner', e => {
+  stops.concat(gameStops).forEach(x => x()); stops = []; gameStops = [];
+  ({ root, me, pid } = e.detail);
+  options = []; reasons = []; xo = null; line = null;
+  ['options', 'coupons', 'picked', 'rshow', 'moodstate', 'theirmood'].forEach(id => { $(id).textContent = ''; });
+  pen.clearRect(0, 0, 600, 600);
+  game(null);
+  question();
+  if (!root) return;
+  stops = [
+    doc('mood').onSnapshot(d => {
+      const all = d.data() || {}, now = id => all[id]?.day === today() ? all[id].e : '';
+      $('moodstate').textContent = 'إنت: ' + (now(me) || '—') + ' · شريكك: ' + (now(pid) || '—');
+      $('theirmood').textContent = now(pid) ? 'مزاج شريكك النهارده ' + now(pid) : '';
+    }, fail),
+    doc('board').onSnapshot(d => {
+      pen.clearRect(0, 0, 600, 600);
+      (d.data()?.lines || []).forEach(l => paint(JSON.parse(l)));
+    }, fail),
+    doc('xo').onSnapshot(d => game(d.data()), fail),
+    doc('pick').onSnapshot(d => { $('picked').textContent = d.exists ? 'القرعة اختارت: ' + d.data().text + ' 🎉' : ''; }, fail),
+    root.collection('love').where('type', 'in', ['option', 'coupon', 'reason']).onSnapshot(q => lists(q.docs), fail)
+  ];
+});
+question();
+})();
+</script>
+<script>
+// ===== النسخة الاحتياطية =====
+(() => {
+const note = t => { $('bstatus').textContent = t; };
+const items = () => new Promise((ok, no) => { const r = db.transaction('m').objectStore('m').getAll(); r.onsuccess = () => ok(r.result); r.onerror = no; });
+const encode = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+const sign = x => [x.date, x.text, !!x.audio, x.file?.size || 0].join('|');
+$('backup').onclick = async () => {
+  if (!db) return note('مفيش حاجة محفوظة');
+  note('بجهز النسخة...');
+  try {
+    const memories = [];
+    for (const x of await items()) memories.push({ ...x, file: x.file ? await encode(x.file) : null });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'love', memories, tasks })], { type: 'application/json' }));
+    a.download = 'love-backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    note('النسخة نزلت ❤');
+  } catch (e) { note('معرفتش أعمل النسخة، ممكن الفيديوهات كبيرة'); }
+};
+$('restore').onchange = async () => {
+  const f = $('restore').files[0];
+  if (!f || !db) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'love') throw new Error('file');
+    const have = new Set((await items()).map(sign)), list = [];
+    for (const x of data.memories) {
+      const file = x.file?.startsWith('data:') ? await (await fetch(x.file)).blob() : null;
+      const item = { file, text: String(x.text || ''), date: String(x.date || ''), audio: !!x.audio };
+      if (!have.has(sign(item))) list.push(item);
+    }
+    const tx = db.transaction('m', 'readwrite');
+    list.forEach(x => tx.objectStore('m').add(x));
+    tx.oncomplete = () => { show(); note('رجعت ' + list.length + ' ذكرى ❤'); };
+    tx.onabort = () => note('المساحة مش كفاية');
+    const known = new Set(tasks.map(t => t.text + t.date));
+    (data.tasks || []).forEach(t => { if (!known.has(t.text + t.date)) tasks.push(t); });
+    saveTasks();
+  } catch (e) { note('الملف ده مش نسخة احتياطية سليمة'); }
+  $('restore').value = '';
+};
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ===== اكتشف الناس وطلبات الصداقة =====
+(() => {
+if (!window.firebase) { $('openD').onclick = () => { menu(false); $('find-page').hidden = false; $('dstatus').textContent = 'محتاج إنترنت'; }; return; }
+const db = firebase.firestore(), FV = firebase.firestore.FieldValue;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+let me = null, myName = 'مستخدم', stops = [], links = {}, blocked = new Set(), current = null, online = [], run = 0;
+const say = t => { $('dstatus').textContent = t; };
+const fail = e => say(e.code === 'permission-denied' ? 'مش متاح. اتأكد من قواعد Firestore' : 'حصل خطأ: ' + (e.code || e.message));
+const pair = id => [me.uid, id].sort().join('_');
+const settings = () => db.doc('users/' + me.uid + '/private/settings');
+const nameOf = async id => (await db.doc('users/' + id).get().catch(() => null))?.data()?.name || 'مستخدم';
+const profileOf = async id => (await db.doc('profiles/' + id).get().catch(() => null))?.data() || {};
+function button(label, fn, confirm) {
+  const b = el('button', '', label);
+  b.onclick = async () => {
+    if (confirm && b.textContent === label) { b.textContent = 'تأكيد؟'; return; }
+    try { await fn(); } catch (e) { fail(e); }
+  };
+  return b;
+}
+
+// الظهور والتخفي
+function publish() {
+  if (!me) return;
+  const ref = db.doc('directory/' + me.uid);
+  if ($('discover').checked && !$('stealth').checked && !document.hidden) ref.set({ name: myName, at: FV.serverTimestamp() }).catch(fail);
+  else if (!$('discover').checked || $('stealth').checked) ref.delete().catch(() => {});
+}
+setInterval(publish, 60000);
+document.addEventListener('visibilitychange', publish);
+const saveSettings = () => me && settings().set({ discover: $('discover').checked, stealth: $('stealth').checked }).catch(fail);
+$('discover').onchange = $('stealth').onchange = saveSettings;
+
+function actions(id, name) {
+  const box = el('div'), link = links[id];
+  const ref = db.doc('friends/' + pair(id));
+  if (!link) box.append(button('➕ طلب صداقة', async () => {
+    await ref.set({ members: [me.uid, id].sort(), from: me.uid, status: 'pending', at: FV.serverTimestamp() });
+    say('الطلب اتبعت');
+  }));
+  else if (link.status === 'accepted') box.append(button('💬 مراسلة', async () => {
+    $('find-page').hidden = true; $('chat').hidden = false; window.openChat(id, name);
+  }), button('إلغاء الصداقة', () => ref.delete(), true));
+  else if (link.from === me.uid) box.append(button('إلغاء الطلب', () => ref.delete()));
+  else box.append(button('✅ قبول', () => ref.update({ status: 'accepted' })), button('رفض', () => ref.delete()));
+  box.append(button('🚫 حظر', async () => {
+    await db.doc('users/' + me.uid + '/blocked/' + id).set({ at: FV.serverTimestamp() });
+    if (link) await ref.delete();
+    current = null; $('person').textContent = '';
+    say('اتحظر');
+  }, true), button('⚠️ إبلاغ', async () => {
+    await db.collection('reports').add({ from: me.uid, about: id, at: FV.serverTimestamp() });
+    say('البلاغ اتسجل');
+  }, true));
+  return box;
+}
+
+async function card(id, name, profile) {
+  const p = profile || await profileOf(id), c = el('div', 'card');
+  if (p.photo?.startsWith('data:image/')) { const i = el('img'); i.src = p.photo; i.alt = ''; i.style.width = '90px'; i.style.borderRadius = '50%'; c.append(i); }
+  c.append(el('p', '', name));
+  for (const k in p) if (k !== 'photo' && k !== 'noMsg') c.append(el('small', '', k + ': ' + p[k]));
+  c.append(actions(id, name));
+  return c;
+}
+
+async function drawPeople() {
+  const turn = ++run, has = (value, box) => !$(box).value.trim() || String(value || '').toLowerCase().includes($(box).value.trim().toLowerCase());
+  const list = online.filter(x => x.id !== me?.uid && !blocked.has(x.id) && has(x.name, 'dname') && has(x.profile['البلد'], 'dcountry') && has(x.profile['الهوايات'], 'dhobby'));
+  const cards = await Promise.all(list.map(x => card(x.id, x.name, x.profile)));
+  if (turn !== run) return;
+  $('people').replaceChildren(...(cards.length ? cards : [el('p', '', 'مفيش حد ظاهر دلوقتي')]));
+}
+async function refresh() {
+  if (!me) return say('سجّل دخول الأول');
+  try {
+    const q = await db.collection('directory').where('at', '>', new Date(Date.now() - 150000)).orderBy('at', 'desc').limit(50).get();
+    online = await Promise.all(q.docs.map(async d => ({ id: d.id, name: String(d.data().name), profile: await profileOf(d.id) })));
+    drawPeople();
+  } catch (e) { fail(e); }
+}
+$('drefresh').onclick = refresh;
+$('dname').oninput = $('dcountry').oninput = $('dhobby').oninput = drawPeople;
+
+async function drawPerson() {
+  if (!current) { $('person').textContent = ''; return; }
+  const c = await card(current.id, current.name);
+  $('person').replaceChildren(c);
+}
+window.viewPerson = (id, name) => {
+  current = { id, name };
+  $('chat').hidden = true;
+  $('find-page').hidden = false;
+  drawPerson();
+};
+
+async function drawFriends() {
+  const ids = Object.keys(links).filter(id => !blocked.has(id));
+  const waiting = ids.filter(id => links[id].status === 'pending' && links[id].from !== me.uid).length;
+  $('reqcount').textContent = waiting ? '🔴 عندك ' + waiting + ' طلب صداقة' : 'بحث وطلبات صداقة';
+  const cards = await Promise.all(ids.map(async id => card(id, await nameOf(id))));
+  $('friends').replaceChildren(...cards);
+}
+
+async function myQr() {
+  $('qr').textContent = '';
+  const code = (await db.doc('users/' + me.uid).get()).data()?.code;
+  if (!code) return;
+  const url = location.origin + location.pathname + '?add=' + code;
+  if (window.QRCode) {
+    const holder = el('div');
+    holder.style.cssText = 'background:#fff;padding:14px;width:200px;margin:0 auto 10px;border-radius:12px';
+    new QRCode(holder, { text: url, width: 200, height: 200 });
+    $('qr').append(holder);
+  }
+  $('qr').append(el('p', '', 'الـ ID: ' + code));
+}
+
+async function fromLink() {
+  const code = new URLSearchParams(location.search).get('add');
+  if (!code || !/^[A-Z0-9]{6}$/.test(code)) return;
+  const found = await db.doc('ids/' + code).get();
+  history.replaceState(null, '', location.pathname);
+  if (found.exists && found.data().uid !== me.uid) window.viewPerson(found.data().uid, await nameOf(found.data().uid));
+}
+
+$('openD').onclick = () => {
+  menu(false); $('find-page').hidden = false;
+  if (!me) return say('سجّل دخول من الملف الشخصي الأول');
+  say('');
+  refresh(); myQr().catch(fail);
+};
+$('backD').onclick = () => { $('find-page').hidden = true; current = null; $('person').textContent = ''; };
+if (new URLSearchParams(location.search).get('add')) { $('find-page').hidden = false; say('سجّل دخول علشان تضيف صاحب الكود'); }
+
+firebase.auth().onAuthStateChanged(async user => {
+  stops.forEach(x => x()); stops = [];
+  me = user; links = {}; blocked = new Set(); online = []; current = null; window.stealth = false;
+  ['person', 'people', 'friends', 'blocked', 'qr'].forEach(id => { $(id).textContent = ''; });
+  $('discover').checked = $('stealth').checked = false;
+  $('reqcount').textContent = 'بحث وطلبات صداقة';
+  if (!user) return;
+  say('');
+  myName = (user.displayName || window.signupName || 'مستخدم').slice(0, 50);
+  stops.push(settings().onSnapshot(d => {
+    $('discover').checked = !!d.data()?.discover;
+    $('stealth').checked = window.stealth = !!d.data()?.stealth;
+    publish();
+    window.beatNow?.();
+  }, fail));
+  stops.push(db.collection('friends').where('members', 'array-contains', user.uid).onSnapshot(q => {
+    links = {};
+    q.docs.forEach(d => { const x = d.data(); links[x.members.find(u => u !== user.uid)] = x; });
+    drawFriends(); drawPerson(); if (online.length) drawPeople();
+  }, fail));
+  stops.push(db.collection('users/' + user.uid + '/blocked').onSnapshot(async q => {
+    blocked = new Set(q.docs.map(d => d.id));
+    const rows = await Promise.all(q.docs.map(async d => {
+      const c = el('div', 'card');
+      c.append(el('p', '', await nameOf(d.id)), button('فك الحظر', () => d.ref.delete()));
+      return c;
+    }));
+    $('blocked').replaceChildren(...rows);
+    drawFriends(); if (online.length) drawPeople();
+  }, fail));
+  fromLink().catch(fail);
+});
 })();
 </script>
 </body>

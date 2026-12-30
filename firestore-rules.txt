@@ -1,0 +1,109 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function pair(cid) { return signed() && uid() in cid.split('_'); }
+    function other(cid) { return cid.split('_')[0] == uid() ? cid.split('_')[1] : cid.split('_')[0]; }
+    function blockedBy(owner) {
+      return exists(/databases/$(database)/documents/users/$(owner)/blocked/$(uid()));
+    }
+    function friends(cid) {
+      return exists(/databases/$(database)/documents/friends/$(cid))
+        && get(/databases/$(database)/documents/friends/$(cid)).data.status == 'accepted';
+    }
+    // أصحاب، أو محادثة قديمة موجودة، ومش محظور
+    function canTalk(cid) {
+      return pair(cid) && !blockedBy(other(cid))
+        && (friends(cid) || exists(/databases/$(database)/documents/chats/$(cid)));
+    }
+
+    match /users/{user} {
+      allow get: if signed();
+      allow write: if signed() && uid() == user;
+      match /private/{doc} { allow read, write: if signed() && uid() == user; }
+      match /blocked/{who} { allow read, write: if signed() && uid() == user; }
+    }
+    match /ids/{code} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.uid == uid();
+    }
+    match /profiles/{user} {
+      allow get: if signed() && !blockedBy(user);
+      allow write: if signed() && uid() == user;
+    }
+    match /presence/{user} {
+      allow get: if signed() && !blockedBy(user);
+      allow write: if signed() && uid() == user;
+    }
+    match /directory/{user} {
+      allow read: if signed();
+      allow write: if signed() && uid() == user;
+    }
+    match /reports/{id} {
+      allow create: if signed() && request.resource.data.from == uid();
+    }
+
+    match /friends/{cid} {
+      allow get: if pair(cid);
+      allow list: if signed() && uid() in resource.data.members;
+      allow create: if pair(cid) && !blockedBy(other(cid))
+        && request.resource.data.from == uid()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.members == cid.split('_');
+      allow update: if pair(cid) && resource.data.from != uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'accepted';
+      allow delete: if pair(cid);
+    }
+
+    match /chats/{cid} {
+      allow get: if pair(cid);
+      allow list: if signed() && uid() in resource.data.members;
+      allow create, update: if canTalk(cid) && request.resource.data.members == cid.split('_');
+
+      match /messages/{id} {
+        allow read: if pair(cid);
+        allow create: if canTalk(cid) && request.resource.data.from == uid();
+        allow update: if canTalk(cid) && (resource.data.from == uid()
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']));
+      }
+      match /love/{id} {
+        allow read: if pair(cid);
+        allow write: if pair(cid) && !blockedBy(other(cid));
+      }
+      match /answers/{aid} {
+        allow get: if pair(cid) && (aid == aid.split('_')[0] + '_' + uid()
+          || exists(/databases/$(database)/documents/chats/$(cid)/answers/$(aid.split('_')[0] + '_' + uid())));
+        allow create: if pair(cid) && aid.split('_')[1] == uid();
+      }
+      match /letters/{id} {
+        allow get: if pair(cid) && (resource.data.from == uid() || resource.data.openAt <= request.time);
+        allow create: if pair(cid) && request.resource.data.from == uid();
+      }
+    }
+
+    match /statuses/{user}/items/{id} {
+      allow read: if signed() && !blockedBy(user);
+      allow write: if signed() && uid() == user;
+    }
+    match /posts/{user}/items/{id} {
+      allow read: if signed() && !blockedBy(user);
+      allow write: if signed() && uid() == user;
+    }
+
+    match /calls/{call} {
+      allow read, update: if signed() && (resource.data.from == uid() || resource.data.to == uid());
+      allow create: if signed() && request.resource.data.from == uid()
+        && canTalk(uid() < request.resource.data.to
+          ? uid() + '_' + request.resource.data.to
+          : request.resource.data.to + '_' + uid());
+      match /ice/{id} {
+        allow read, create: if signed() && (
+          get(/databases/$(database)/documents/calls/$(call)).data.from == uid()
+          || get(/databases/$(database)/documents/calls/$(call)).data.to == uid());
+      }
+    }
+  }
+}
