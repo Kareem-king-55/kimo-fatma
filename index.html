@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>i love you fatma</title>
+<title>حبيبي</title>
 <style>
 html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 35%,#4a1252,#14163a 55%,#05050f);overflow:hidden;font-family:Arial,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%}
@@ -41,18 +41,106 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
 .card button{padding:6px 18px;font-size:14px}
 .f{position:fixed;bottom:-40px;pointer-events:none;animation:up 4s linear forwards}
 @keyframes up{to{transform:translateY(-110vh);opacity:0}}
+#mine{outline:none;min-height:36px;overflow-wrap:anywhere;max-height:72px;overflow:hidden}
+#mine:empty::before{content:attr(data-hint);opacity:.5}
+.ui button{margin:3px}
+.ui .wa{margin:12px auto 4px}
+#editnum{padding:8px 14px;font-size:14px;background:#ffffff22}
+#numbox[hidden]{display:none}
+#menu{width:230px;max-height:75vh;overflow-y:auto;background:linear-gradient(160deg,#3b0d4a,#14163a);border:1px solid #f7348788}
+#menu button{display:block;width:100%;margin:6px 0;padding:14px;text-align:right;border-radius:14px;border-right:4px solid #ffd23f;background:linear-gradient(90deg,#8b5cf6,#f73487)}
+#avatar{width:120px;height:120px;border-radius:50%;border:3px solid #f73487;margin-bottom:10px}
+#avatar[hidden],.field[hidden]{display:none}
+.field{display:block;text-align:right;background:#ffffff12;border-radius:14px;padding:10px;margin-bottom:10px}
+.field img{width:100px;border-radius:50%}
+.field input{margin:6px 0 0}
+.field input[type=checkbox],#nomsg{width:18px;height:18px;margin:0;vertical-align:middle}
+.head{display:flex;justify-content:space-between;gap:8px}
+.head label{font-size:13px;opacity:.8}
+#profile h3{color:#00e5ff}
+#locked{z-index:20}
+#menu{top:0;bottom:0;left:0;z-index:7;width:min(310px,84vw);max-height:none;box-sizing:border-box;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-radius:0 26px 26px 0;background:rgba(22,16,48,.96);box-shadow:8px 0 40px #000b;animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(-100%)}}
+#shade{position:fixed;inset:0;z-index:6;background:#0009}
+#shade[hidden]{display:none}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:22px;color:#fff}
+#menu #mclose{width:auto;margin:0;padding:6px 12px;border:0;border-radius:12px;background:#ffffff18}
+.sec{min-height:0;margin:16px 4px 4px;font-size:13px;color:#ffffff80;text-align:right}
+#menu .item{display:flex;align-items:center;gap:12px;margin:6px 0;padding:10px;border:1px solid #ffffff14;border-radius:16px;background:#ffffff0d}
+#menu .item:active{transform:scale(.97);background:#ffffff22}
+.ic{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;font-size:20px}
+.tx{flex:1;text-align:right}
+.tx b{display:block;font-size:17px}
+.tx small{font-size:12px;opacity:.65}
+.go{font-size:22px;opacity:.5}
+.composer{display:flex;gap:4px;align-items:center}
+.composer button,.composer label{margin:0;padding:10px;font-size:18px;border-radius:50%;background:#ffffff1c}
+.composer #mtext{flex:1;min-width:0;margin:0}
+.composer #send{background:#128c4a}
+.bubble small{display:block;font-size:11px;opacity:.65}
+.bubble img{max-width:100%;border-radius:10px}
+.bubble audio{width:220px;max-width:100%}
+.quote{border-right:3px solid #ffd23f;background:#0004;border-radius:8px;padding:4px 8px;font-size:13px;margin-bottom:4px}
+.reacts{display:inline-block;background:#0006;border-radius:12px;padding:0 6px}
+#sheet,#emojis{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:#2a1140;border-radius:16px;padding:8px;margin-bottom:8px}
+#sheet button,#emojis button{margin:0;padding:8px 12px;font-size:16px;background:#ffffff1c}
+#replybar{display:flex;justify-content:space-between;align-items:center;background:#ffffff14;border-radius:12px;padding:4px 10px;margin-bottom:6px}
+#replybar button{padding:4px 10px}
+#sheet[hidden],#emojis[hidden],#replybar[hidden]{display:none}
+#chats .unread{font-weight:bold;border:1px solid #128c4a}
+#cname{cursor:pointer;text-decoration:underline}
+#other{max-height:50vh;overflow-y:auto}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="ui">
-  <h1 dir="ltr">i love you fatma</h1>
-  <p id="msg">دوسي على الزرار يا فاطمة</p>
+  <h1 id="mine" contenteditable="true" dir="auto" data-hint="اكتب كلامك هنا ✍️"></h1>
+  <p id="msg">دوس على الزرار</p>
   <button id="btn">رسالة ليكي ❤</button>
-  <a class="wa" id="wa" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 5v-5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg> مراسلة كيمو</a>
+  <button class="wa" id="wa"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 5v-5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg> مراسلة حبيبي</button>
+  <button id="editnum">تغيير الرقم</button>
+  <div id="numbox" hidden><input id="num" type="tel" placeholder="رقم حبيبك بكود الدولة"><button id="numsave">حفظ الرقم</button></div>
 </div>
 <button id="burger" aria-label="القائمة" aria-expanded="false">☰</button>
-<nav id="menu" hidden><button id="open">📸 ذكرياتنا</button><button id="openA">🎵 صوتياتنا</button><button id="openT">✅ مهام</button><button id="openC">💬 الدردشة</button></nav>
+<nav id="menu" hidden aria-label="القائمة"><div class="mhead"><b>القائمة</b><button id="mclose" aria-label="إغلاق">✕</button></div><p class="sec">حسابي</p><button id="openP" class="item"><span class="ic" style="background:#8b5cf6" aria-hidden="true">👤</span><span class="tx"><b>ملفي الشخصي</b><small>بياناتي وخصوصيتي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openC" class="item"><span class="ic" style="background:#128c4a" aria-hidden="true">💬</span><span class="tx"><b>الدردشة</b><small>رسائلي ومحادثاتي</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openF" class="item"><span class="ic" style="background:#2563eb" aria-hidden="true">⭕</span><span class="tx"><b>الحالات والمنشورات</b><small>صفحتي وحالات أصحابي</small></span><span class="go" aria-hidden="true">‹</span></button><p class="sec">مساحتي</p><button id="open" class="item"><span class="ic" style="background:#f73487" aria-hidden="true">📸</span><span class="tx"><b>ذكرياتنا</b><small>صور وفيديوهات</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openA" class="item"><span class="ic" style="background:#0891b2" aria-hidden="true">🎵</span><span class="tx"><b>صوتياتنا</b><small>الأصوات المحفوظة</small></span><span class="go" aria-hidden="true">‹</span></button><button id="openT" class="item"><span class="ic" style="background:#d97706" aria-hidden="true">✅</span><span class="tx"><b>مهام</b><small>تنظيم وترتيب</small></span><span class="go" aria-hidden="true">‹</span></button><p class="sec">الأمان</p><button id="openL" class="item"><span class="ic" style="background:#475569" aria-hidden="true">🔒</span><span class="tx"><b>قفل التطبيق</b><small>رمز اختياري</small></span><span class="go" aria-hidden="true">‹</span></button></nav>
+<div id="shade" hidden></div>
+<section id="feed" class="page" hidden>
+  <button id="backF">رجوع</button>
+  <h2>⭕ الحالات والمنشورات</h2>
+  <textarea id="ftext" rows="3" maxlength="1000" placeholder="بتفكر في إيه؟"></textarea>
+  <input id="fimg" type="file" accept="image/*">
+  <button id="addstatus">حالة (24 ساعة)</button> <button id="addpost">منشور</button>
+  <p id="fstatus"></p>
+  <h3>الحالات</h3><div id="statuses"></div>
+  <h3>منشوراتي</h3><div id="posts"></div>
+</section>
+<section id="profile" class="page" hidden>
+  <button id="backP">رجوع</button>
+  <h2>👤 ملفي الشخصي</h2>
+  <img id="avatar" alt="صورتي" hidden>
+  <input id="photo" type="file" accept="image/*">
+  <p>كل خانة خاصة بيك لوحدك، إلا لو علّمت على "ظاهر للناس".</p>
+  <label class="field"><input id="nomsg" type="checkbox"> مش عايز أستقبل رسائل</label>
+  <div id="fields"></div>
+  <button id="psave">حفظ الملف</button>
+  <p id="pstatus"></p>
+</section>
+<section id="lockpage" class="page" hidden>
+  <button id="backL">رجوع</button>
+  <h2>🔒 قفل التطبيق</h2>
+  <p id="lstate"></p>
+  <input id="p1" type="password" placeholder="الرمز">
+  <input id="p2" type="password" placeholder="تأكيد الرمز">
+  <button id="lset">تفعيل القفل</button> <button id="loff">إلغاء القفل</button>
+  <p id="lerr"></p>
+</section>
+<section id="locked" class="page" hidden>
+  <h2>🔒 التطبيق مقفول</h2>
+  <input id="pin" type="password" placeholder="اكتب الرمز">
+  <button id="unlock">فتح</button>
+  <p id="perr"></p>
+</section>
 <section id="page" class="page" hidden>
   <button id="back">رجوع</button>
   <h2>💞 ذكرياتنا</h2>
@@ -96,18 +184,24 @@ input,textarea,select{box-sizing:border-box;width:100%;margin-bottom:10px;paddin
     <input id="fid" type="text" maxlength="6" placeholder="اكتب ID الشخص">
     <button id="find">بحث</button>
     <div id="chats"></div>
+    <label class="field"><input id="hideseen" type="checkbox"> إخفاء آخر ظهور</label>
     <button id="logout">تسجيل الخروج</button>
   </div>
   <div id="vchat" hidden>
-    <button id="cback">المحادثات</button> <button id="block">حظر</button>
-    <h3 id="cname"></h3>
+    <button id="cback">المحادثات</button> <button id="block">حظر</button> <button id="seeprofile">الملف</button>
+    <h3 id="cname"></h3><small id="cstate"></small>
+    <label class="field">لغة الترجمة <select id="lang"></select></label>
+    <input id="msearch" type="search" placeholder="🔍 بحث في المحادثة">
+    <div id="other" class="field" hidden></div>
     <div id="msgs"></div>
-    <input id="mtext" type="text" maxlength="1000" placeholder="اكتب رسالة...">
-    <button id="send">إرسال</button>
+    <div id="sheet" hidden></div>
+    <div id="replybar" hidden><span id="replytext"></span><button id="noreply">✕</button></div>
+    <div id="emojis" hidden></div>
+    <div class="composer"><button id="emoji" aria-label="إيموجي">😊</button><label aria-label="صورة">📎<input id="attach" type="file" accept="image/*" hidden></label><input id="mtext" type="text" maxlength="1000" placeholder="رسالة"><button id="mic" aria-label="تسجيل صوتي">🎤</button><button id="send" aria-label="إرسال">➤</button></div>
   </div>
 </section>
 <script>
-const A = ['يا فاطمة','يا قلبي','يا أحلى حاجة في حياتي','يا نور عيني','يا حبيبتي','يا روحي','يا أماني','يا أجمل صدفة'];
+const A = ['يا عمري','يا قلبي','يا أحلى حاجة في حياتي','يا نور عيني','يا حبيبتي','يا روحي','يا أماني','يا أجمل صدفة'];
 const B = ['ضحكتك بتنور يومي','وجودك مخليني مبسوط','كل يوم بحبك أكتر','قلبي اختارك من غير تردد','معاكي الدنيا أحلى','صوتك بيهدي قلبي','إنتي دعوتي اللي اتحققت','وحشتيني حتى وإنتي جنبي','عيونك حكاية مبتخلصش','إنتي البيت اللي برتاح فيه','اسمك أحلى كلمة بسمعها','بفتكرك في كل تفصيلة'];
 const C = ['ومش هبطل أحبك','وربنا يخليكي ليا','ونفسي أكمل عمري معاكي','وده عمره ما هيتغير','وإنتي عندي بالدنيا','ومفيش زيك اتنين','ودي أحلى حقيقة','وهفضل جنبك دايماً'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -159,10 +253,7 @@ function draw(t) {
   requestAnimationFrame(draw);
 }
 
-// رقم كيمو بكود مصر
-const PHONE = '201552426451';
-document.getElementById('wa').href =
-  'https://wa.me/' + PHONE + '?text=' + encodeURIComponent('بحبك ❤');
+
 
 // جملة جديدة كل مرة
 function next() {
@@ -247,8 +338,10 @@ $('save').onclick = () => {
 };
 function menu(open) {
   $('menu').hidden = !open;
+  $('shade').hidden = !open;
   $('burger').setAttribute('aria-expanded', open);
 }
+$('shade').onclick = $('mclose').onclick = () => menu(false);
 $('burger').onclick = () => menu($('menu').hidden);
 $('c').onclick = e => {
   if (!$('menu').hidden) return menu(false);
@@ -350,22 +443,22 @@ firebase.initializeApp({
   messagingSenderId: "253282662783",
   appId: "1:253282662783:web:67ddc9c54fb82f2502c24a"
 });
-const auth = firebase.auth(), db = firebase.firestore();
-const now = () => firebase.firestore.FieldValue.serverTimestamp();
-let me, other, stopList, stopMsgs;
-
+const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
+const now = () => FV.serverTimestamp();
+let me, other, stops = [], stopList, docs = [], info = {}, seen = null, tr = {}, reply = '', editing = null, rec = null, typedAt = 0;
 const fail = e => { $('cstatus').textContent = 'حصل خطأ: ' + (e.code || e.message); };
 const view = v => ['vlogin', 'vhome', 'vchat'].forEach(id => { $(id).hidden = id !== v; });
-const chatId = uid => [me.uid, uid].sort().join('_');
+const chatId = () => [me.uid, other].sort().join('_');
+const chatRef = () => db.collection('chats').doc(chatId());
+const ms = t => (t && t.toMillis ? t.toMillis() : 0);
+const hm = t => new Date(t).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-$('login').onclick = () =>
-  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
-$('logout').onclick = () => auth.signOut();
+$('login').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+$('logout').onclick = async () => { await db.collection('presence').doc(me.uid).delete().catch(() => {}); auth.signOut(); };
 
-// إنشاء ID خاص أول مرة
 async function getCode(user) {
-  const ref = db.collection('users').doc(user.uid);
-  const snap = await ref.get();
+  const ref = db.collection('users').doc(user.uid), snap = await ref.get();
   if (snap.exists) return snap.data().code;
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   for (let n = 0; n < 5; n++) {
@@ -373,40 +466,50 @@ async function getCode(user) {
     for (let i = 0; i < 6; i++) code += abc[Math.floor(Math.random() * abc.length)];
     const idRef = db.collection('ids').doc(code);
     if ((await idRef.get()).exists) continue;
-    const batch = db.batch();
-    batch.set(idRef, { uid: user.uid });
-    batch.set(ref, { name: (user.displayName || 'مستخدم').slice(0, 50), code });
-    await batch.commit();
+    const b = db.batch();
+    b.set(idRef, { uid: user.uid });
+    b.set(ref, { name: (user.displayName || 'مستخدم').slice(0, 50), code });
+    await b.commit();
     return code;
   }
   throw new Error('حاول تاني');
 }
 
+// آخر ظهور
+const hidden = () => { try { return localStorage.getItem('hideSeen') === '1'; } catch (e) { return false; } };
+const beat = () => { if (me && !hidden() && !document.hidden) db.collection('presence').doc(me.uid).set({ at: now() }).catch(() => {}); };
+setInterval(beat, 60000);
+document.addEventListener('visibilitychange', beat);
+$('hideseen').checked = hidden();
+$('hideseen').onchange = () => {
+  try { localStorage.setItem('hideSeen', $('hideseen').checked ? '1' : '0'); } catch (e) {}
+  if (!me) return;
+  hidden() ? db.collection('presence').doc(me.uid).delete().catch(fail) : beat();
+};
+
+function leave() { stops.forEach(s => s()); stops = []; if (rec) rec.stop(); setReply(''); editing = null; $('mtext').value = ''; $('sheet').hidden = true; }
+
 auth.onAuthStateChanged(async user => {
   if (stopList) stopList();
-  if (stopMsgs) stopMsgs();
+  leave();
   me = user;
   $('chats').textContent = $('msgs').textContent = $('myid').textContent = $('cstatus').textContent = '';
   if (!user) return view('vlogin');
   view('vhome');
-  try {
-    $('myid').textContent = await getCode(user);
-  } catch (e) { return fail(e); }
-  stopList = db.collection('chats').where('members', 'array-contains', user.uid)
-    .onSnapshot(async q => {
-      const rows = q.docs.map(d => d.data())
-        .sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
-      const items = await Promise.all(rows.map(async c => {
-        const uid = c.members.find(u => u !== user.uid) || user.uid;
-        const u = (await db.collection('users').doc(uid).get()).data() || {};
-        const b = document.createElement('button');
-        b.className = 'row';
-        b.textContent = (u.name || 'مستخدم') + ' (' + (u.code || '') + ') : ' + c.last;
-        b.onclick = () => openChat(uid, u.name);
-        return b;
-      }));
-      $('chats').replaceChildren(...items);
-    }, fail);
+  beat();
+  try { $('myid').textContent = await getCode(user); } catch (e) { return fail(e); }
+  stopList = db.collection('chats').where('members', 'array-contains', user.uid).onSnapshot(async q => {
+    const rows = q.docs.map(d => d.data()).sort((a, b) => ms(b.at) - ms(a.at));
+    const items = await Promise.all(rows.map(async c => {
+      const uid = c.members.find(u => u !== user.uid) || user.uid;
+      const u = (await db.collection('users').doc(uid).get()).data() || {};
+      const unread = c.from && c.from !== user.uid && ms(c.at) > ms(c.read?.[user.uid]);
+      const b = el('button', 'row' + (unread ? ' unread' : ''), (unread ? '🟢 ' : '') + (u.name || 'مستخدم') + ' (' + (u.code || '') + ') : ' + c.last);
+      b.onclick = () => openChat(uid, u.name);
+      return b;
+    }));
+    $('chats').replaceChildren(...items);
+  }, fail);
 });
 
 $('find').onclick = async () => {
@@ -420,36 +523,140 @@ $('find').onclick = async () => {
   } catch (e) { fail(e); }
 };
 
+function status() {
+  const typing = Date.now() - (info.typing?.[other] || 0) < 5000;
+  $('cstate').textContent = typing ? 'بيكتب...' : !seen ? '' : Date.now() - seen < 130000 ? 'متصل الآن' : 'آخر ظهور ' + new Date(seen).toLocaleDateString('ar-EG') + ' ' + hm(seen);
+}
+setInterval(() => { if (other && !$('vchat').hidden) status(); }, 3000);
+
+function markRead() {
+  const last = docs.filter(d => d.data().from !== me.uid).pop();
+  if (!last || $('chat').hidden || document.hidden || ms(last.data().at) <= ms(info.read?.[me.uid])) return;
+  chatRef().update({ ['read.' + me.uid]: now() }).catch(() => {});
+}
+
+function render(scroll) {
+  const q = $('msearch').value.trim();
+  $('msgs').replaceChildren(...docs.filter(d => !q || (d.data().text || '').includes(q)).map(d => {
+    const m = d.data(), mine = m.from === me.uid, b = el('div', 'bubble' + (mine ? ' mine' : ''));
+    if (m.deleted) b.append(el('i', '', '🚫 رسالة ممسوحة'));
+    else {
+      if (m.reply) b.append(el('div', 'quote', m.reply));
+      if (m.img?.startsWith('data:image/')) { const i = el('img'); i.src = m.img; i.alt = 'صورة'; b.append(i); }
+      if (m.audio?.startsWith('data:audio/')) { const a = el('audio'); a.controls = true; a.src = m.audio; b.append(a); }
+      if (m.text) b.append(el('div', '', m.text));
+      if (tr[d.id] && m.text) b.append(el('div', 'quote', '🌐 ' + tr[d.id]));
+    }
+    const t = ms(m.at), tick = !mine ? '' : !t ? ' 🕓' : ms(info.read?.[other]) >= t ? ' ✓✓ اتقرت' : ' ✓';
+    b.append(el('small', '', (m.edited ? 'معدلة · ' : '') + (t ? hm(t) : '') + tick));
+    const r = Object.values(m.reactions || {});
+    if (r.length) b.append(el('span', 'reacts', r.join('')));
+    b.onclick = e => { if (e.target.tagName !== 'AUDIO' && !m.deleted) actions(d); };
+    return b;
+  }));
+  if (scroll) $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+
+function actions(d) {
+  const m = d.data(), mine = m.from === me.uid, box = $('sheet');
+  const btn = (label, fn) => { const b = el('button', '', label); b.onclick = () => { box.hidden = true; fn(); }; return b; };
+  const list = ['❤️', '😂', '👍', '😮', '😢', '🙏'].map(x => btn(x, () =>
+    d.ref.update({ ['reactions.' + me.uid]: m.reactions?.[me.uid] === x ? FV.delete() : x }).catch(fail)));
+  list.push(btn('↩️ رد', () => { setReply((m.text || (m.img ? '📷 صورة' : '🎤 رسالة صوتية')).slice(0, 100)); $('mtext').focus(); }));
+  if (m.text) list.push(btn('🌐 ترجمة', async () => { tr[d.id] = await window.translateText(m.text); render(false); }));
+  if (m.text) list.push(btn('📋 نسخ', () => navigator.clipboard.writeText(m.text)));
+  if (mine && m.text) list.push(btn('✏️ تعديل', () => { editing = d.ref; setReply(''); $('mtext').value = m.text; $('mtext').focus(); }));
+  if (mine) list.push(btn('🗑 مسح للكل', () => d.ref.update({ deleted: true, text: '', img: FV.delete(), audio: FV.delete(), reply: FV.delete() })
+    .then(() => { if (d.id === docs[docs.length - 1]?.id) return chatRef().update({ last: 'رسالة ممسوحة' }); }).catch(fail)));
+  list.push(btn('✕', () => {}));
+  box.replaceChildren(...list);
+  box.hidden = false;
+}
+
+function setReply(t) { reply = t; $('replybar').hidden = !t; $('replytext').textContent = t; }
+$('noreply').onclick = () => setReply('');
+
 function openChat(uid, name) {
-  other = uid;
+  leave();
+  other = uid; docs = []; info = {}; seen = null;
   $('cname').textContent = name || 'مستخدم';
-  $('cstatus').textContent = '';
-  $('msgs').textContent = '';
+  $('cstatus').textContent = $('msgs').textContent = $('cstate').textContent = $('msearch').value = '';
+  $('other').hidden = true;
   view('vchat');
-  if (stopMsgs) stopMsgs();
-  stopMsgs = db.collection('chats').doc(chatId(uid)).collection('messages')
-    .orderBy('at').limitToLast(100)
-    .onSnapshot(q => {
-      $('msgs').replaceChildren(...q.docs.map(d => {
-        const m = d.data(), el = document.createElement('div');
-        el.className = 'bubble' + (m.from === me.uid ? ' mine' : '');
-        el.textContent = m.text;
-        return el;
-      }));
-      $('msgs').scrollTop = $('msgs').scrollHeight;
-    }, fail);
+  stops = [
+    chatRef().onSnapshot(s => { info = s.data() || {}; status(); render(false); markRead(); }, fail),
+    chatRef().collection('messages').orderBy('at').limitToLast(60).onSnapshot(q => { docs = q.docs; render(true); markRead(); }, fail),
+    db.collection('presence').doc(uid).onSnapshot(s => { seen = ms(s.data()?.at) || null; status(); }, () => {})
+  ];
+}
+
+async function post(data, label) {
+  const chat = chatRef(), b = db.batch();
+  b.set(chat, { members: [me.uid, other].sort(), last: label.slice(0, 40), from: me.uid, at: now() }, { merge: true });
+  if (reply) data.reply = reply;
+  b.set(chat.collection('messages').doc(), { from: me.uid, at: now(), ...data });
+  setReply('');
+  try { await b.commit(); return true; }
+  catch (e) { $('cstatus').textContent = 'الرسالة متبعتتش'; return false; }
 }
 
 $('send').onclick = async () => {
   const text = $('mtext').value.trim();
   if (!text) return;
-  const id = chatId(other), chat = db.collection('chats').doc(id);
-  const batch = db.batch();
-  batch.set(chat, { members: [me.uid, other].sort(), last: text.slice(0, 40), at: now() });
-  batch.set(chat.collection('messages').doc(), { from: me.uid, text, at: now() });
   $('mtext').value = '';
-  try { await batch.commit(); }
-  catch (e) { $('mtext').value = text; $('cstatus').textContent = 'الرسالة متبعتتش'; }
+  if (editing) { const ref = editing; editing = null; ref.update({ text, edited: true }).catch(fail); }
+  else if (!(await post({ text }, text))) $('mtext').value = text;
+};
+$('mtext').onkeydown = e => { if (e.key === 'Enter') $('send').onclick(); };
+$('mtext').oninput = () => {
+  if (Date.now() - typedAt < 3000) return;
+  typedAt = Date.now();
+  chatRef().update({ ['typing.' + me.uid]: typedAt }).catch(() => {});
+};
+$('emoji').onclick = () => { $('emojis').hidden = !$('emojis').hidden; };
+'😀 😂 😍 🥰 😘 😊 😎 😢 😭 😡 👍 👏 🙏 💪 ❤️ 💔 💕 🌹 🎉 🔥'.split(' ').forEach(x => {
+  const b = el('button', '', x);
+  b.onclick = () => { $('mtext').value += x; };
+  $('emojis').append(b);
+});
+$('msearch').oninput = () => render(false);
+
+$('attach').onchange = () => {
+  const f = $('attach').files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = el('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', 0.7);
+    URL.revokeObjectURL(img.src);
+    $('attach').value = '';
+    data.length < 900000 ? post({ img: data }, '📷 صورة') : ($('cstatus').textContent = 'الصورة كبيرة قوي');
+  };
+  img.src = URL.createObjectURL(f);
+};
+
+$('mic').onclick = async () => {
+  if (rec) return rec.stop();
+  const to = other;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), parts = [];
+    const r = rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+    const timer = setTimeout(() => r.state === 'recording' && r.stop(), 60000);
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = () => {
+      clearTimeout(timer);
+      stream.getTracks().forEach(t => t.stop());
+      rec = null; $('mic').textContent = '🎤';
+      if (to !== other || $('vchat').hidden) return;
+      const fr = new FileReader();
+      fr.onload = () => fr.result.length < 900000 && post({ audio: fr.result }, '🎤 رسالة صوتية');
+      fr.readAsDataURL(new Blob(parts, { type: r.mimeType.split(';')[0] }));
+    };
+    r.start();
+    $('mic').textContent = '⏹';
+  } catch (e) { $('cstatus').textContent = 'محتاج تسمح بالمايك'; }
 };
 
 $('block').onclick = async () => {
@@ -460,9 +667,287 @@ $('block').onclick = async () => {
   } catch (e) { fail(e); }
   $('block').textContent = 'حظر';
 };
-$('cback').onclick = () => { if (stopMsgs) stopMsgs(); $('block').textContent = 'حظر'; view('vhome'); };
-$('openC').onclick = () => { menu(false); $('chat').hidden = false; };
+$('seeprofile').onclick = async () => {
+  const box = $('other');
+  if (!box.hidden) { box.hidden = true; return; }
+  try {
+    const p = (await db.collection('profiles').doc(other).get()).data() || {};
+    box.textContent = '';
+    if (p.photo && p.photo.startsWith('data:image/')) { const i = new Image(); i.src = p.photo; i.alt = ''; box.append(i); }
+    for (const k in p) {
+      if (k === 'photo' || k === 'noMsg') continue;
+      const line = document.createElement('div');
+      line.textContent = k + ': ' + p[k];
+      box.append(line);
+    }
+    await window.userFeed(other, box);
+    if (!box.childNodes.length) box.textContent = 'مفيش بيانات ظاهرة';
+    box.hidden = false;
+  } catch (e) { fail(e); }
+};
+$('cname').onclick = () => $('seeprofile').onclick();
+$('cback').onclick = () => { leave(); $('block').textContent = 'حظر'; view('vhome'); };
+$('openC').onclick = () => { menu(false); $('chat').hidden = false; if (me && !$('vchat').hidden) markRead(); };
 $('backC').onclick = () => { $('chat').hidden = true; };
+})();
+</script>
+<script>
+// ===== الملف الشخصي والقفل ورقم الحبيب =====
+(() => {
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+
+// الكلام اللي المستخدم بيكتبه مكان العنوان
+const mine = $('mine');
+mine.textContent = read('myText') || '';
+mine.oninput = () => write('myText', mine.textContent.slice(0, 80));
+mine.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); mine.blur(); } };
+
+// رقم الحبيب
+const digits = v => v.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').replace(/^00/, '').replace(/^0(1\d{9})$/, '20$1');
+const openWa = n => window.open('https://wa.me/' + n + '?text=' + encodeURIComponent('بحبك ❤️'), '_blank', 'noopener');
+const askNumber = () => { $('numbox').hidden = false; $('num').value = read('loveNum') || ''; $('num').focus(); };
+$('wa').onclick = () => { const n = read('loveNum'); n ? openWa(n) : askNumber(); };
+$('editnum').onclick = askNumber;
+$('numsave').onclick = () => {
+  const n = digits($('num').value);
+  if (n.length < 10 || n.length > 15) { $('msg').textContent = 'الرقم مش صحيح، اكتبه بكود الدولة'; return; }
+  write('loveNum', n);
+  $('numbox').hidden = true;
+  $('msg').textContent = 'الرقم اتحفظ، دوس مراسلة حبيبي ❤';
+};
+
+// الملف الشخصي
+const groups = {
+  'البيانات الأساسية': ['الاسم', 'اسم الدلع', 'تاريخ الميلاد', 'النوع', 'البلد', 'المحافظة أو المدينة', 'الحالة الاجتماعية', 'نبذة عني'],
+  'التواصل': ['رقم الموبايل', 'الإيميل', 'فيسبوك', 'انستجرام', 'تيك توك', 'سناب شات', 'يوتيوب', 'موقعي'],
+  'الدراسة والشغل': ['المؤهل', 'المدرسة أو الجامعة', 'التخصص', 'الوظيفة', 'مكان الشغل', 'المهارات', 'اللغات'],
+  'الاهتمامات': ['الهوايات', 'الرياضة المفضلة', 'الأكلة المفضلة', 'المشروب المفضل', 'اللون المفضل', 'الأغنية المفضلة', 'الفيلم المفضل', 'الكتاب المفضل', 'مكان نفسي أزوره'],
+  'عن شخصيتي': ['حاجة بتفرحني', 'حاجة بتضايقني', 'حلمي', 'حكمتي في الحياة', 'أحلى ذكرى', 'رسالة لزوار صفحتي']
+};
+let uid = null, photo = '', ready = true;
+const inputs = {}, checks = {};
+
+function addRow(box, key, input) {
+  const row = document.createElement('div'), head = document.createElement('div'),
+    name = document.createElement('span'), lab = document.createElement('label'), ck = document.createElement('input');
+  row.className = 'field'; head.className = 'head';
+  name.textContent = key;
+  ck.type = 'checkbox';
+  lab.append(ck, ' ظاهر للناس');
+  head.append(name, lab);
+  row.append(head);
+  if (input) row.append(input);
+  box.append(row);
+  checks[key] = ck;
+}
+addRow($('fields'), 'الصورة');
+Object.entries(groups).forEach(([title, keys]) => {
+  const h = document.createElement('h3');
+  h.textContent = title;
+  $('fields').append(h);
+  keys.forEach(k => {
+    const el = document.createElement('input');
+    el.type = k === 'تاريخ الميلاد' ? 'date' : 'text';
+    el.maxLength = 200;
+    el.setAttribute('aria-label', k);
+    inputs[k] = el;
+    addRow($('fields'), k, el);
+  });
+});
+
+function showPhoto() { $('avatar').hidden = !photo; if (photo) $('avatar').src = photo; }
+function fill(p) {
+  for (const k in inputs) inputs[k].value = p.data?.[k] || '';
+  for (const k in checks) checks[k].checked = !!p.pub?.[k];
+  $('nomsg').checked = !!p.noMsg;
+  photo = p.photo || '';
+  showPhoto();
+}
+function collect() {
+  const p = { data: {}, pub: {}, photo, noMsg: $('nomsg').checked };
+  for (const k in inputs) p.data[k] = inputs[k].value.trim();
+  for (const k in checks) p.pub[k] = checks[k].checked;
+  return p;
+}
+const local = id => { try { return JSON.parse(read('profile:' + id)); } catch (e) { return null; } };
+
+async function load() {
+  ready = false;
+  $('pstatus').textContent = '';
+  let p = local(uid || 'guest');
+  if (uid) {
+    if (!p && local('guest')) { p = local('guest'); write('profile:guest', null); }
+    try {
+      const d = await firebase.firestore().doc('users/' + uid + '/private/profile').get();
+      if (d.exists) p = d.data();
+    } catch (e) { $('pstatus').textContent = 'معرفتش أجيب النسخة المحفوظة على النت'; }
+  }
+  fill(p || {});
+  ready = true;
+}
+if (window.firebase) firebase.auth().onAuthStateChanged(u => { uid = u ? u.uid : null; load(); });
+else load();
+
+$('photo').onchange = () => {
+  const f = $('photo').files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'), side = Math.min(img.width, img.height);
+    c.width = c.height = 256;
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+    photo = c.toDataURL('image/jpeg', 0.8);
+    URL.revokeObjectURL(img.src);
+    showPhoto();
+  };
+  img.src = URL.createObjectURL(f);
+};
+
+$('psave').onclick = async () => {
+  if (!ready) return;
+  const p = collect(), ok = write('profile:' + (uid || 'guest'), JSON.stringify(p));
+  if (!uid) { $('pstatus').textContent = ok ? 'اتحفظ على الموبايل. سجّل دخول من الدردشة عشان الناس تشوفه' : 'محصلش حفظ'; return; }
+  const open = { noMsg: p.noMsg };
+  if (p.pub['الصورة'] && p.photo) open.photo = p.photo;
+  for (const k in p.data) if (p.pub[k] && p.data[k]) open[k] = p.data[k];
+  $('pstatus').textContent = 'بيتحفظ...';
+  try {
+    const db = firebase.firestore(), batch = db.batch();
+    batch.set(db.doc('users/' + uid + '/private/profile'), p);
+    batch.set(db.doc('profiles/' + uid), open);
+    await batch.commit();
+    $('pstatus').textContent = 'اتحفظ ❤';
+  } catch (e) { $('pstatus').textContent = 'محصلش حفظ على النت: ' + (e.code || e.message); }
+};
+$('openP').onclick = () => { menu(false); $('profile').hidden = false; };
+$('backP').onclick = () => { $('profile').hidden = true; };
+
+// قفل التطبيق (اختياري)
+const hash = async v => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('love-app:' + v)))).map(b => b.toString(16).padStart(2, '0')).join('');
+const lockState = () => { $('lstate').textContent = read('lock') ? 'القفل مفعّل 🔒' : 'القفل مش مفعّل'; };
+if (read('lock')) $('locked').hidden = false;
+$('unlock').onclick = async () => {
+  if (await hash($('pin').value) === read('lock')) { $('locked').hidden = true; $('perr').textContent = ''; }
+  else $('perr').textContent = 'الرمز غلط';
+  $('pin').value = '';
+};
+$('lset').onclick = async () => {
+  const a = $('p1').value, b = $('p2').value;
+  if (a.length < 4 || a !== b) { $('lerr').textContent = 'الرمز 4 على الأقل، ولازم الخانتين زي بعض'; return; }
+  write('lock', await hash(a));
+  $('p1').value = $('p2').value = $('lerr').textContent = '';
+  lockState();
+};
+$('loff').onclick = async () => {
+  if (await hash($('p1').value) !== read('lock')) { $('lerr').textContent = 'اكتب الرمز الحالي في أول خانة'; return; }
+  write('lock', null);
+  $('p1').value = $('lerr').textContent = '';
+  lockState();
+};
+$('openL').onclick = () => { menu(false); lockState(); $('lockpage').hidden = false; };
+$('backL').onclick = () => { $('lockpage').hidden = true; };
+})();
+</script>
+<script>
+// ===== الترجمة والحالات والمنشورات =====
+(() => {
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const names = new Intl.DisplayNames(['ar'], { type: 'language' });
+'ar en fr de es it pt ru tr zh-CN ja ko hi ur fa he el nl sv no da fi pl uk cs sk hu ro bg sr hr bs sl sq mk lt lv et is ga cy mt ca eu gl af sw am ha yo ig zu xh so rw mg ny sn st id ms tl jv su vi th lo km my bn pa gu mr ne si ta te kn ml or as sd ps ku ckb az kk ky uz tg tk mn ka hy be yi eo la haw mi sm'.split(' ')
+  .forEach(c => $('lang').append(new Option(names.of(c), c)));
+try { $('lang').value = localStorage.getItem('lang') || 'ar'; } catch (e) {}
+$('lang').onchange = () => { try { localStorage.setItem('lang', $('lang').value); } catch (e) {} };
+
+window.translateText = async text => {
+  const to = $('lang').value;
+  try {
+    const r = await (await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 150)) + '&langpair=Autodetect|' + to)).json();
+    if (+r.responseStatus !== 200) throw 0;
+    return r.responseData.translatedText + (text.length > 150 ? '…' : '');
+  } catch (e) {
+    window.open('https://translate.google.com/?sl=auto&tl=' + to + '&text=' + encodeURIComponent(text), '_blank', 'noopener');
+    return '';
+  }
+};
+if (!window.firebase) return;
+const db = firebase.firestore();
+let me = null;
+const ms = t => (t && t.toMillis ? t.toMillis() : Date.now());
+const col = (kind, uid) => db.collection(kind).doc(uid).collection('items');
+const recent = uid => col('statuses', uid).where('at', '>', new Date(Date.now() - 23 * 3600000)).orderBy('at');
+
+function card(d, who, own, reload) {
+  const m = d.data(), c = el('div', 'card');
+  c.append(el('small', '', who + ' · ' + new Date(ms(m.at)).toLocaleString('ar-EG')));
+  if (m.img?.startsWith('data:image/')) { const i = el('img'); i.src = m.img; i.alt = ''; c.append(i); }
+  if (m.text) c.append(el('p', '', m.text));
+  if (own) {
+    const b = el('button', '', 'مسح');
+    b.onclick = () => { if (b.textContent === 'مسح') { b.textContent = 'تأكيد؟'; return; } d.ref.delete().then(reload); };
+    c.append(b);
+  }
+  return c;
+}
+
+window.userFeed = async (uid, box) => {
+  try {
+    const [s, p] = await Promise.all([recent(uid).get(), col('posts', uid).orderBy('at', 'desc').limit(10).get()]);
+    if (s.docs.length) box.append(el('b', '', 'الحالة'), ...s.docs.map(d => card(d, 'حالة', false)));
+    if (p.docs.length) box.append(el('b', '', 'المنشورات'), ...p.docs.map(d => card(d, 'منشور', false)));
+  } catch (e) {}
+};
+
+async function load() {
+  $('statuses').textContent = $('posts').textContent = '';
+  if (!me) { $('fstatus').textContent = 'سجّل دخول من الدردشة الأول'; return; }
+  $('fstatus').textContent = '';
+  const uid = me.uid;
+  try {
+    const chats = await db.collection('chats').where('members', 'array-contains', uid).get();
+    const ids = [uid, ...chats.docs.map(d => d.data().members.find(u => u !== uid)).filter(Boolean)];
+    for (const id of ids) {
+      const s = await recent(id).get().catch(() => null);
+      if (!s || !s.docs.length) continue;
+      const name = id === uid ? 'حالتي' : (await db.collection('users').doc(id).get()).data()?.name || 'مستخدم';
+      $('statuses').append(...s.docs.map(d => card(d, name, id === uid, load)));
+    }
+    const p = await col('posts', uid).orderBy('at', 'desc').limit(20).get();
+    $('posts').append(...p.docs.map(d => card(d, 'منشوري', true, load)));
+  } catch (e) { $('fstatus').textContent = 'حصل خطأ: ' + (e.code || e.message); }
+}
+
+const picture = f => new Promise((ok, no) => {
+  const img = new Image();
+  img.onerror = no;
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.width, img.height)), c = el('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    ok(c.toDataURL('image/jpeg', 0.7));
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+async function publish(kind) {
+  if (!me) return load();
+  const text = $('ftext').value.trim(), f = $('fimg').files[0];
+  if (!text && !f) return;
+  $('fstatus').textContent = 'بيترفع...';
+  try {
+    const data = { text, at: firebase.firestore.FieldValue.serverTimestamp() };
+    if (f) data.img = await picture(f);
+    await col(kind, me.uid).add(data);
+    $('ftext').value = $('fimg').value = '';
+    load();
+  } catch (e) { $('fstatus').textContent = 'محصلش رفع'; }
+}
+firebase.auth().onAuthStateChanged(u => { me = u; if (!$('feed').hidden) load(); });
+$('addstatus').onclick = () => publish('statuses');
+$('addpost').onclick = () => publish('posts');
+$('openF').onclick = () => { menu(false); $('feed').hidden = false; load(); };
+$('backF').onclick = () => { $('feed').hidden = true; };
 })();
 </script>
 </body>
